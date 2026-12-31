@@ -46,10 +46,25 @@ def section(i):
     if c not in ("center", "local", "tech"): return c
     return "tech" if TECH.search(i["title"]) else None if c == "tech" else c
 
+def rescue(raw):
+    """For feeds that are cut off or have broken markup: keep only the whole items, and only the fields we use."""
+    t = raw.decode("utf-8", "replace"); out = []
+    for item in re.findall(r"<item[ >].*?</item>", t, re.S):
+        row = ""
+        for k in ("title", "link", "pubDate", "category"):
+            for x in re.findall(rf"<{k}(?: [^>]*)?>(.*?)</{k}>", item, re.S)[:None if k == "category" else 1]:
+                x = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", x, flags=re.S) if "<![CDATA[" in x else html.unescape(x)
+                row += f"<{k}>{html.escape(x.strip())}</{k}>"
+        out.append(f"<item>{row}</item>")
+    if not out: raise ValueError("no stories found; the site may be blocking automated readers")
+    return ET.fromstring("<rss>" + re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", "".join(out)) + "</rss>")
+
 def parse(raw, src):
     if b"<!ENTITY" in raw: raise ValueError("feed declares entities, refused")
     out = []
-    for e in ET.fromstring(raw).iter():
+    try: tree = ET.fromstring(raw)
+    except ET.ParseError: tree = rescue(raw)
+    for e in tree.iter():
         if e.tag.split("}")[-1] not in ("item", "entry"): continue
         f = {}
         for c in e:
@@ -138,6 +153,28 @@ def link(i):
 def day(i):
     d = when(i["date"]).astimezone(TZ); return f"{d:%b} {d.day}"
 
+TITLE = "Jargon | Connecticut News, Politics and Headlines"
+DESC = "Connecticut news on one page: today’s headlines and politics from the right, the center and the left, plus local news, technology and talk radio."
+
+def seo(path, title, desc, home=False):
+    """What search engines and social sites read: the page's true address, its share card and who publishes it."""
+    site = load("site.json"); base = site["url"].rstrip("/") + "/"; u = esc(base + path); pic = esc(base + "static/share.png")
+    out = f'<link rel="canonical" href="{u}">\n<meta name="robots" content="index,follow,max-image-preview:large">\n<link rel="apple-touch-icon" href="static/icon-180.png">\n'
+    for k, x in dict(site_name="Jargon", type="website", title=esc(title), description=esc(desc), url=u, image=pic, locale="en_US").items(): out += f'<meta property="og:{k}" content="{x}">\n'
+    out += '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Jargon: Connecticut news from the right, center and left">\n<meta name="twitter:card" content="summary_large_image">'
+    if home:
+        org = {"@type": "Organization", "@id": base + "#org", "name": "Jargon", "url": base, "logo": base + "static/icon-512.png", "areaServed": {"@type": "State", "name": "Connecticut"}}
+        if site["publisher"].strip(): org["parentOrganization"] = {"@type": "Organization", "name": site["publisher"]}
+        data = {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": base + "#site", "name": "Jargon", "alternateName": ["Jargon News", "Jargon Connecticut", "jargon.news"], "url": base, "description": desc, "inLanguage": "en-US", "publisher": {"@id": base + "#org"}}, org]}
+        out += '\n<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+    return out
+
+def search_files(out, now):
+    base = load("site.json")["url"].rstrip("/") + "/"
+    rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html")))
+    (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n', "utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", "utf-8")
+
 def render(items, now, auto=None, fill=True):
     ads, just = load("ads.json"), load("justin.json"); lead = promote(load("lead.json"), just)
     if fill: photos.attach(lead)
@@ -158,6 +195,7 @@ def render(items, now, auto=None, fill=True):
     svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
     et = now.astimezone(TZ)
     v["LOGO"] = svg
+    v["SEO"] = seo("", TITLE, DESC, True)
     v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
     v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}, {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
     v["LEAD"] = link(dict(url=lead["url"], title=lead["headline"])) if lead["headline"] else "Jargon"
@@ -186,7 +224,7 @@ def extra_pages(out):
     for p in sorted((ROOT / "pages").glob("*.html")):
         head, body = p.read_text("utf-8").split("-->", 1)
         title, desc = [x.strip() for x in head.replace("<!--", "").split("|", 1)]
-        (out / p.name).write_text(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), BODY=fill(body.strip(), v))), "utf-8")
+        (out / p.name).write_text(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v))), "utf-8")
 
 if __name__ == "__main__":
     now = dt.datetime.now(dt.timezone.utc)
@@ -197,6 +235,6 @@ if __name__ == "__main__":
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
-    extra_pages(out)
+    extra_pages(out); search_files(out, now)
     shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True)
     print("built public/index.html")
