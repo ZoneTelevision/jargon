@@ -1,0 +1,107 @@
+{
+  "_note": "The band under the logo. A headline set here by hand, with on: true, wins until `until`. Otherwise `auto` fills the band when an extreme weather alert covers Connecticut, or when outlets on all three sides are covering the same crisis.",
+  "on": true,
+  "until": "2027-01-02T00:00:00-05:00",
+  "label": "National",
+  "headline": "U.S. strikes Cuba",
+  "url": "https://thehill.com/newsletters/defense-national-security/6309047-trump-notified-congress-cuban-facilities/",
+  "image": {
+    "commons": "File:016 Classic American cars in Havana, Cuba - old cars in Cuba.jpg",
+    "commons_alt": "Classic American cars parked in Havana",
+    "file": "cuba-flag.svg",
+    "alt": "The flag of Cuba",
+    "credit": "",
+    "credit_url": ""
+  },
+  "angles": [
+    {
+      "column": "right",
+      "title": "Free Cuba",
+      "source": "Connecticut Centinal, opinion",
+      "url": "https://connecticutcentinal.com/opinion/2026/12/31/free-cuba/"
+    },
+    {
+      "column": "center",
+      "title": "New Haven protesters rally against U.S. strikes in Cuba",
+      "source": "WFSB",
+      "url": "https://www.wfsb.com/2026/12/30/new-haven-protesters-rally-against-us-strikes-cuba/"
+    },
+    {
+      "column": "left",
+      "title": "Himes Statement on Illegal Strikes Against Cuba",
+      "source": "Rep. Jim Himes",
+      "url": "https://himes.house.gov/2026/12/28/himes-statement-on-illegal-strikes-against-cuba/"
+    },
+    {
+      "column": "right",
+      "title": "Democrats attack Trump over Cuba strike after Clinton, Obama, Biden also bypassed Congress",
+      "source": "Fox News",
+      "url": "https://www.foxnews.com/politics/democrats-attack-trump-cuba-strike-clinton-obama-biden-bypassed-congress"
+    },
+    {
+      "column": "center",
+      "title": "Protests planned across CT Wednesday in response to U.S. strike on Cuba",
+      "source": "CT Public",
+      "url": "https://www.ctpublic.org/about/company-news/2026-12-29/protests-planned-across-ct-wednesday-in-response-to-u-s-strike-on-cuba"
+    },
+    {
+      "column": "left",
+      "title": "Blumenthal Presses Polymarket on Suspicious Bets Ahead of Trump Administration's Illegal Strike on Cuba",
+      "source": "Sen. Richard Blumenthal",
+      "url": "https://www.blumenthal.senate.gov/newsroom/press/release/blumenthal-presses-polymarket-on-suspicious-bets-ahead-of-trump-administrations-illegal-strike-on-cuba"
+    }
+  ],
+  "auto": {
+    "on": true,
+    "state": "CT",
+    "hours": 12,
+    "min_outlets": 5,
+    "outlets": {
+      "right": [
+        "foxnews.com",
+        "nypost.com",
+        "washingtonexaminer.com",
+        "dailycaller.com"
+      ],
+      "center": [
+        "apnews.com",
+        "reuters.com",
+        "thehill.com",
+        "cbsnews.com",
+        "abcnews.go.com"
+      ],
+      "left": [
+        "theguardian.com",
+        "huffpost.com",
+        "motherjones.com",
+        "vox.com"
+      ]
+    },
+    "crisis_words": [
+      "strike",
+      "war",
+      "attack",
+      "shooting",
+      "missile",
+      "invasion",
+      "bombing",
+      "explosion",
+      "terror",
+      "hurricane",
+      "earthquake",
+      "tornado",
+      "wildfire",
+      "flood",
+      "storm",
+      "outbreak",
+      "pandemic",
+      "cyberattack",
+      "blackout",
+      "assassination",
+      "emergency",
+      "evacuation",
+      "crash",
+      "shutdown"
+    ]
+  }
+}

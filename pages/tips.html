@@ -1,0 +1,22 @@
+<!-- Send us a tip | Tell Jargon about something happening in Connecticut. -->
+<p>See something in Connecticut that people should know about? Tell us.</p>
+<form id="tip" data-to="{{MAILTO}}">
+<label for="what">What’s going on?</label><textarea id="what" rows="6" required></textarea>
+<label for="town">Town <span>(optional)</span></label><input id="town" autocomplete="off">
+<label for="url">Link to a story, post or video <span>(optional)</span></label><input id="url" inputmode="url" autocomplete="off">
+<button>Write the email</button>
+<p class="say" role="status">{{TIPNOTE}}</p>
+</form>
+<h2>What helps</h2>
+<ul><li>Who, what, where and when.</li><li>How you know. Did you see it yourself, or hear it from someone?</li><li>Photos or documents. Attach them to the email.</li></ul>
+<h2>Before you send</h2>
+<p>We’ll see the email address you write from. Please don’t send Social Security numbers, medical records or anyone’s account details. We can’t promise to use every tip, and we check before we post.</p>
+<p><b>In an emergency, call 911.</b></p>
+<script>
+const f=document.getElementById("tip"),say=f.querySelector(".say"),q=i=>document.getElementById(i).value.trim();
+f.addEventListener("submit",e=>{e.preventDefault();
+  if(!f.dataset.to){say.textContent="Tips aren’t open yet. Our address will be here at launch.";return}
+  const body=[q("what"),q("town")&&"Town: "+q("town"),q("url")&&"Link: "+q("url")].filter(Boolean).join("\n\n");
+  location.href="mailto:"+f.dataset.to+"?subject="+encodeURIComponent("Tip"+(q("town")?": "+q("town"):""))+"&body="+encodeURIComponent(body);
+  say.textContent="Your email app should be open with the tip filled in. Press send there. If nothing opened, write to "+f.dataset.to+"."});
+</script>

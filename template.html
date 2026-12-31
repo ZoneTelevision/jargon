@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jargon</title>
+<meta name="claude:search" content="A Connecticut news front page of headline links, in the style of a classic link aggregator. A short list of just-in headlines sits under the masthead. Below it, a large centered headline with a picture carries major national news. One lead story is shown from three sides, with two large headlines below it, then right, center and left columns, local news and marked ad spaces. White page, black underlined typewriter headlines, with a few in red.">
+<link rel="icon" href="static/icon.svg">
+<meta name="description" content="Everything Connecticut: headlines from the right, the center and the left.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#000;--dim:#595959;--line:#b5b5b5;--hot:#d33;--red:#e5322d;--blue:#2f7de1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:700 15px/1.5 "Courier New",Courier,monospace;overflow-x:clip}
+a{color:inherit}a:hover{background:#ffef9e}a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}a.hot{color:var(--hot)}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+small,.now span{font-size:13px;font-weight:400;color:var(--dim)}small{display:block;margin-top:2px}
+h1,h2{margin:0;font-family:"Open Sans",Arial,sans-serif;font-weight:700}p{margin:0}
+ul{list-style:none;margin:0;padding:0}li{overflow-wrap:break-word}
+header{text-align:center;padding-top:22px}header svg{width:min(400px,72vw);height:auto;display:block;margin:auto}
+.date{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:7px 0;margin-top:14px;font-size:14px;font-weight:400}
+.date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.now{padding-block:12px 4px}.now h2{font-size:16px;color:var(--hot)}.now li{font-size:14px;line-height:21px}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
+figure{margin:12px auto 14px;width:min(420px,100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
+li figure{width:min(200px,100%);margin:0 0 6px}
+.nat{text-align:center;padding-block:18px 24px}.nat h2{font-size:clamp(28px,4.6vw,40px);line-height:1.2;max-width:840px;margin:0 auto 18px}
+.lead{text-align:center;padding-block:20px 24px}.lead h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;max-width:840px;margin:auto}
+.nat ul,.angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left}.angles{margin-top:22px}
+.nat li,.angles>*{border-top:4px solid #000;padding-top:9px}.nat .r,.angles .r,.cols>.r h2{border-color:var(--red)}.nat .l,.angles .l,.cols>.l h2{border-color:var(--blue)}.nat li div+div{margin-top:12px}
+.second{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding-block:22px 26px;text-align:center}.second h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;text-wrap:balance;padding-inline:18px}.second h2+h2{border-left:1px solid var(--line)}.second small{font-family:"Courier New",Courier,monospace;line-height:1.3;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding-block:18px 28px}.cols>*{padding-inline:18px;border-left:1px solid var(--line)}.cols>:first-child{padding-left:0;border:0}.cols>:last-child{padding-right:0}
+.cols h2,.local h2{font-size:22px;line-height:1.1}.cols h2{border-top:6px solid #000;padding:10px 0 4px}.cols h2+p{font-size:14px;font-weight:400;line-height:1.3;color:var(--dim);min-height:2.7em}
+.air{border-top:1px solid var(--line);padding-top:18px}.air>h2{font-size:22px;line-height:1.1}.air .cols{border:0;padding-top:12px}.air .cols h2{font-size:16px;border-top-width:4px;padding-bottom:10px}.cols li{padding:0 0 20px}
+.ad{text-align:center;padding:8px 14px 16px;margin-block:12px;border-block:1px solid var(--line)}.ad small{margin:0 0 8px;font-size:13px}.ad b{display:block;font-size:18px}.ad{font-weight:400}.wide{min-height:112px}.box{min-height:150px}
+.local{border-top:1px solid var(--line);padding-block:18px 28px}.local h2{padding-bottom:6px}.local ul{columns:3 230px;column-gap:36px}.local li{padding:10px 0;break-inside:avoid}
+footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:26px}footer h2{font-size:16px;margin-bottom:6px}footer nav a{display:inline-block;padding:7px 0}footer p{font-size:14px;max-width:60ch}
+@media(max-width:900px){.cols>*{padding-inline:12px}}
+@media(max-width:600px){body,.now li{font-size:16px;line-height:1.5}.nat ul,.angles{grid-template-columns:minmax(0,1fr);gap:16px}.second,.cols{display:block}.second h2{padding:8px 0 18px}.second h2+h2{border-left:0;border-top:1px solid var(--line);padding-top:18px}.cols>*{padding:0 0 20px!important;border:0}.cols h2+p{min-height:0}}
+</style>
+<script>if(navigator.globalPrivacyControl){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}</script></head><body>
+<header class="w">{{LOGO}}<div class="date"><span>Everything Connecticut</span><a href="tips.html">Send us a tip</a><span>{{UPDATED}}</span></div></header>
+{{JUSTIN}}{{NATIONAL}}<main class="w">
+{{AD_top}}
+<section class="lead">{{LEADPIC}}<h1>{{LEAD}}</h1>{{ANGLES}}</section>
+{{SECOND}}
+<section class="cols">
+<div class="r"><h2>Right</h2><p>What Republicans and conservatives are saying</p>{{AD_right}}<ul>{{right}}</ul></div>
+<div><h2>Center</h2><p>What newsrooms are reporting</p>{{AD_center}}<ul>{{center}}</ul></div>
+<div class="l"><h2>Left</h2><p>What Democrats and progressives are saying</p>{{AD_left}}<ul>{{left}}</ul></div>
+</section>
+<section class="local tech"><h2>Technology</h2><ul>{{tech}}</ul></section>
+<section class="air"><h2>On the air</h2><div class="cols"><div class="r"><h2>Right</h2><ul>{{air-right}}</ul></div><div><h2>Center</h2><ul>{{air-center}}</ul></div><div class="l"><h2>Left</h2><ul>{{air-left}}</ul></div></div></section>
+<section class="local"><h2>Around the state</h2><ul>{{local}}</ul></section>
+{{AD_bottom}}
+</main>
+<footer><div class="w"><div><h2>How the columns work</h2><p>Sources are sorted by who is speaking. Party caucuses, elected officials, advocacy groups and opinion pieces go right or left. Newsrooms go in the center for their reporting, unless they have a clear political lean.</p></div><div><h2>Links</h2><p>Every headline goes to the publisher’s own page. A link is not an endorsement.</p></div><div><h2>Advertise</h2><p>{{CONTACT}}</p></div><nav><h2>Jargon</h2><p><a href="about.html">About</a><br><a href="tips.html">Send us a tip</a><br><a href="contact.html">Contact</a><br><a href="privacy.html">Privacy</a></p></nav></div></footer>
+<script>
+/* Every 5 minutes, bring new stories into Just in. The page and its ads never reload. */
+async function freshen(){
+  if(document.hidden)return;
+  try{
+    const r=await fetch(location.pathname,{cache:"no-cache"});if(!r.ok)return;
+    const d=new DOMParser().parseFromString(await r.text(),"text/html"),a=document.querySelector(".now ul"),b=d.querySelector(".now ul");
+    if(!a||!b||a.contains(document.activeElement))return;
+    const had=new Set([...a.querySelectorAll("a")].map(x=>x.href));
+    b.querySelectorAll("li").forEach(l=>{if(!had.has(l.querySelector("a").href))l.className="new"});
+    if(b.querySelector(".new")||a.children.length!==b.children.length)a.replaceWith(b);
+    const t=d.querySelector(".date span:last-child");if(t)document.querySelector(".date span:last-child").textContent=t.textContent;
+  }catch(e){}
+}
+setInterval(freshen,3e5);
+</script></body></html>

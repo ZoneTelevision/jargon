@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Builds public/index.html for Jargon. Standard library only.
+  python3 build.py          fetch every feed and build
+  python3 build.py --check  report which feeds work, build nothing
+  python3 build.py --seed   build from data/seed.json without fetching"""
+import datetime as dt, html, json, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
+import xml.etree.ElementTree as ET
+import national, photos
+from email.utils import parsedate_to_datetime
+from urllib.parse import urlsplit
+try:
+    from zoneinfo import ZoneInfo; TZ = ZoneInfo("America/New_York")
+except Exception: TZ = dt.timezone.utc
+
+ROOT = pathlib.Path(__file__).parent
+AGENT = "JargonNewsBot/1.0"
+PER_COLUMN, PER_SOURCE, MAX_AGE_DAYS = {"local": 12, "tech": 9, "air-right": 5, "air-center": 5, "air-left": 5}, 4, 30
+load = lambda p: json.loads((ROOT / p).read_text("utf-8"))
+esc = lambda s: html.escape(str(s), quote=True)
+web = lambda u: urlsplit(u).scheme in ("http", "https")
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    with urllib.request.urlopen(req, timeout=20) as r: return r.read(5_000_000)
+
+def allowed(url):
+    p = urlsplit(url); rp = urllib.robotparser.RobotFileParser()
+    try: rp.parse(get(f"{p.scheme}://{p.netloc}/robots.txt").decode("utf-8", "replace").splitlines())
+    except Exception: return True
+    return rp.can_fetch(AGENT, url)
+
+def when(s):
+    try: d = parsedate_to_datetime(s)
+    except Exception:
+        try: d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except Exception: return None
+    return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+
+TECH = re.compile(r"\b(AI|A\.I\.|artificial intelligence|cyber\w*|ransomware|hack(ed|ers?|ing)|data (cent(er|re)s?|breach\w*)|quantum|tech|technolog\w+|software|robot\w*|semiconductors?|broadband|chatbots?|startups?|drones?)\b", re.I)
+
+OPINION = re.compile(r"\b(opinions?|op-?eds?|commentary|viewpoints?|editorials?|letters to the editor)\b", re.I)
+
+def section(i):
+    """Technology stories from newsrooms go in the tech section. Right and left stories stay in their columns."""
+    c = i["column"]
+    if c not in ("center", "local", "tech"): return c
+    return "tech" if TECH.search(i["title"]) else None if c == "tech" else c
+
+def parse(raw, src):
+    if b"<!ENTITY" in raw: raise ValueError("feed declares entities, refused")
+    out = []
+    for e in ET.fromstring(raw).iter():
+        if e.tag.split("}")[-1] not in ("item", "entry"): continue
+        f = {}
+        for c in e:
+            k = c.tag.split("}")[-1]
+            if k == "link" and c.get("href"):
+                if c.get("rel", "alternate") == "alternate": f["link"] = c.get("href")
+            else: f.setdefault(k, "".join(c.itertext()).strip())
+        title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", f.get("title", "")))).strip()
+        date = when(f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date") or "")
+        link = f.get("link", "")
+        if not (title and date and web(link)): continue
+        if src.get("match") and not any(m.lower() in (title + " ").lower() for m in src["match"]): continue
+        if any(m.lower() in title.lower() for m in src.get("skip", [])): continue
+        tags = " | ".join((c.get("term") or c.text or "") for c in e if c.tag.split("}")[-1] == "category")
+        if src["column"] in ("center", "local", "tech") and OPINION.search(f"{tags} | {title} | {urlsplit(link).path}"): continue   # newsroom opinion is placed by hand, right or left
+        out.append(dict(title=title, url=link, date=date.isoformat(), source=src["name"], column=src["column"]))
+    return out
+
+def collect(check=False):
+    cache_file = ROOT / "data/cache.json"
+    cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
+    items = []
+    for s in load("sources.json")["sources"]:
+        if not s["on"]: continue
+        try:
+            if not allowed(s["url"]): raise PermissionError("robots.txt says no")
+            got = parse(get(s["url"]), s); cache[s["name"]] = got
+            print(f"ok    {len(got):3} {s['name']}")
+        except Exception as e:
+            got = cache.get(s["name"], [])   # keep the last good headlines
+            print(f"FAIL  {len(got):3} cached  {s['name']}: {e}")
+        items += [dict(i, column=s["column"]) for i in got]
+    if not check: cache_file.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
+    return items
+
+def pick(items, now, skip=()):
+    cols, seen, count = {c: [] for c in ("right", "center", "left", "local", "tech", "air-right", "air-center", "air-left")}, set(skip), {}
+    for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
+        key = re.sub(r"\W+", "", i["title"].lower())
+        if i["url"] in seen or key in seen or not -1 <= (now - when(i["date"])).days <= MAX_AGE_DAYS: continue
+        c = section(i)
+        if not c: continue
+        n = count.get((c, i["source"]), 0)
+        if len(cols[c]) >= PER_COLUMN.get(c, 10) or n >= (2 if c.startswith("air-") else PER_SOURCE): continue
+        seen |= {i["url"], key}; count[c, i["source"]] = n + 1; cols[c].append(i)
+    return cols
+
+def promote(lead, just):
+    """A promoted Just in story becomes the main headline; the old one steps down."""
+    up = next((p for p in just["pins"] if p.get("promote")), None)
+    if not up: return lead
+    old = [dict(title=lead["headline"], url=lead["url"], source=lead.get("source", ""))] if lead["headline"] else []
+    return dict(headline=up["title"], url=up["url"], source=up["source"], angles=[], second=old + lead.get("second", []))
+
+def newest(items, just, used, now):
+    """Newest first. A new story goes on top and pushes the oldest off the end. "hold" keeps a pin at the top."""
+    fresh = lambda s: 0 <= (now - when(s)).total_seconds() / 3600 <= just["fill_hours"]
+    out = [p for p in just["pins"] if p["url"] not in used and (p.get("hold") or fresh(p["added"]))]
+    seen = set(used) | {p["url"] for p in out}; count = {}; feed = []
+    for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
+        if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 2: continue
+        seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; feed.append(i)
+    out += feed
+    out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
+    return out[:just["total"]]
+
+def picture(story):
+    """A photo from the static folder. Missing files are skipped, never shown broken."""
+    p = story.get("image") or {}
+    name = pathlib.PurePath(p.get("file") or "").name
+    if not name or not (ROOT / "static" / name).is_file(): return ""
+    who = esc(p.get("credit", ""))
+    if who and web(p.get("credit_url", "")): who = f'<a href="{esc(p["credit_url"])}">{who}</a>'
+    return f'<figure><a href="{esc(story["url"])}"><img src="static/{esc(name)}" alt="{esc(p.get("alt", ""))}"></a>' + (f"<figcaption>{who}</figcaption>" if who else "") + "</figure>"
+
+def small_photo(i, fill):
+    img = load("highlights.json")["photos"].get(i["url"])
+    if not img: return ""
+    story = dict(i, image=dict(img))
+    if fill: photos.attach(story)
+    return picture(story)
+
+def link(i):
+    hot = i["url"] in load("highlights.json")["red"]
+    return f'<a{" class=hot" if hot else ""} href="{esc(i["url"])}">{esc(i["title"])}</a>'
+def day(i):
+    d = when(i["date"]).astimezone(TZ); return f"{d:%b} {d.day}"
+
+def render(items, now, auto=None, fill=True):
+    ads, just = load("ads.json"), load("justin.json"); lead = promote(load("lead.json"), just)
+    if fill: photos.attach(lead)
+    has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
+    nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
+    nat_on = bool(nat["on"] and nat["headline"] and web(nat["url"]) and ends and now < ends)
+    if nat_on and fill: photos.attach(nat)
+    if not nat_on and auto: nat, nat_on = auto, True
+    used = ([a["url"] for a in nat["angles"]] + [nat["url"]] if nat_on else []) + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
+    top = newest([i for i in items if not i["column"].startswith("air-")] if fill else [], just, used, now)
+    items = items + [dict(p, column="local") for p in just["pins"] if p["url"] not in {i["url"] for i in items}]   # bumped pins move down the page
+    cols = pick(items, now, [t["url"] for t in top] + ([a["url"] for a in nat["angles"]] + [nat["url"]] if nat_on else []) + ([a["url"] for a in lead["angles"]] + [lead["url"]] if has else []) + [s["url"] for s in lead.get("second", [])])
+    if not has and cols["center"]:
+        c = cols["center"].pop(0); lead = dict(headline=c["title"], url=c["url"], angles=[])
+    second = lead_second + cols["center"][:max(0, 2 - len(lead_second))]
+    cols["center"] = cols["center"][max(0, 2 - len(lead_second)):]
+    v = {c: "".join(f"<li>{small_photo(i, fill)}{link(i)}<small>{esc(i['source'])}, {day(i)}</small></li>" for i in L) or "<li>No recent headlines.</li>" for c, L in cols.items()}
+    svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
+    et = now.astimezone(TZ)
+    v["LOGO"] = svg
+    v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
+    v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}, {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
+    v["LEAD"] = link(dict(url=lead["url"], title=lead["headline"])) if lead["headline"] else "Jargon"
+    v["LEADPIC"] = picture(lead)
+    cls = {"right": "r", "left": "l", "center": ""}
+    v["ANGLES"] = '<div class="angles">' + "".join(f'<div class="{cls[a["column"]]}">{link(a)}<small>{esc(a["source"])}</small></div>' for a in lead["angles"]) + "</div>" if lead["angles"] else ""
+    v["NATIONAL"] = f'<section class="nat"><div class="w"><p>{esc(nat["label"])}</p>{picture(nat)}<h2>{link(dict(title=nat["headline"], url=nat["url"]))}</h2><ul>' + "".join(f'<li class="{cls[c]}">' + "".join(f'<div>{link(a)}<small>{esc(a["source"])}</small></div>' for a in L) + "</li>" for c in ("right", "center", "left") if (L := [a for a in nat["angles"] if a["column"] == c])) + "</ul>" + ('<small>Found with the <a href="https://www.gdeltproject.org/">GDELT Project</a></small>' if nat.get("credit") else "") + "</div></section>" if nat_on else ""
+    v["SECOND"] = '<section class="second">' + "".join(f"<h2>{link(s)}<small>{esc(s['source'])}</small></h2>" for s in second) + "</section>" if second else ""
+    for name, slot in ads["slots"].items():
+        size = "wide" if name in ("top", "bottom") else "box"
+        v["AD_" + name] = f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"] or "<b>Your ad here</b>Reach Connecticut readers"}</aside>'
+    v["CONTACT"] = f'Ad space is available. Write to {esc(load("site.json")["contact_email"])}.' if load("site.json")["contact_email"] else "Ad space is available at the top, in each column and at the bottom of the page."
+    return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], (ROOT / "template.html").read_text("utf-8"))
+
+def extra_pages(out):
+    site = load("site.json"); mail = site["contact_email"].strip()
+    svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
+    for k in ("contact_email", "publisher"):
+        if not site[k].strip(): print(f"WARNING   site.json: {k} is empty. Fill it in before launch.")
+    v = dict(LOGO=svg, DATE=esc(site["privacy_date"]), MAILTO=esc(mail),
+        TIPNOTE="This opens your own email app with the tip filled in, so you can check it and press send." if mail else "Tips open at launch, when our address is up.",
+        EMAIL=f'Write to us at <a href="mailto:{esc(mail)}">{esc(mail)}</a>.' if mail else "Our contact address will be posted here at launch.",
+        PUBLISHER=f'Jargon is published by {esc(site["publisher"])}.' if site["publisher"].strip() else "Publisher details will be posted here at launch.")
+    shell = (ROOT / "page.html").read_text("utf-8")
+    fill = lambda s, d: re.sub(r"\{\{(\w+)\}\}", lambda m: d[m[1]], s)
+    for p in sorted((ROOT / "pages").glob("*.html")):
+        head, body = p.read_text("utf-8").split("-->", 1)
+        title, desc = [x.strip() for x in head.replace("<!--", "").split("|", 1)]
+        (out / p.name).write_text(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), BODY=fill(body.strip(), v))), "utf-8")
+
+if __name__ == "__main__":
+    now = dt.datetime.now(dt.timezone.utc)
+    cfg = load("national.json")["auto"]
+    auto = national.find(get, cfg, now) if cfg["on"] and "--seed" not in sys.argv else None
+    if "--check" in sys.argv: collect(True); sys.exit()
+    items = load("data/seed.json") if "--seed" in sys.argv else collect()
+    if not items: sys.exit("No headlines at all; the existing page was left alone.")
+    out = ROOT / "public"; out.mkdir(exist_ok=True)
+    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
+    extra_pages(out)
+    shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True)
+    print("built public/index.html")

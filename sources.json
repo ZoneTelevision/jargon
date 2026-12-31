@@ -1,0 +1,194 @@
+{
+  "_note": "column: right, center, left, local, or air-right, air-center, air-left for talk shows and podcasts. on: false skips a source. match: only keep headlines containing one of these words. skip: drop headlines containing one of these. Run `python3 build.py --check` to see which feeds answer. Column tech keeps only technology headlines. Technology stories from center and local sources go to that section by themselves.",
+  "sources": [
+    {
+      "name": "Connecticut Centinal",
+      "column": "right",
+      "url": "https://connecticutcentinal.com/feed/",
+      "match": [
+        "Connecticut",
+        "CT ",
+        "Lamont",
+        "Hartford",
+        "New Haven",
+        "Bridgeport",
+        "Stamford",
+        "Blumenthal",
+        "Tong",
+        "ReEmployCT"
+      ],
+      "on": true
+    },
+    {
+      "name": "Yankee Institute",
+      "column": "right",
+      "url": "https://yankeeinstitute.org/feed/",
+      "on": true
+    },
+    {
+      "name": "Don Pesci",
+      "column": "right",
+      "url": "https://donpesci.substack.com/feed",
+      "on": true
+    },
+    {
+      "name": "CT Senate Republicans",
+      "column": "right",
+      "url": "https://ctsenaterepublicans.com/feed/",
+      "on": true
+    },
+    {
+      "name": "CT Mirror",
+      "column": "center",
+      "url": "https://ctmirror.org/feed/",
+      "on": true,
+      "skip": [
+        "PODCAST:"
+      ]
+    },
+    {
+      "name": "CT Inside Investigator",
+      "column": "center",
+      "url": "https://insideinvestigator.org/feed/",
+      "on": true
+    },
+    {
+      "name": "CT Examiner",
+      "column": "center",
+      "url": "https://ctexaminer.com/feed/",
+      "on": true
+    },
+    {
+      "name": "Rep. Jim Himes",
+      "column": "left",
+      "url": "https://himes.house.gov/feed/",
+      "on": true
+    },
+    {
+      "name": "CT Senate Democrats",
+      "column": "left",
+      "url": "https://senatedems.ct.gov/feed/",
+      "on": true
+    },
+    {
+      "name": "CT Voices for Children",
+      "column": "left",
+      "url": "https://ctvoices.org/feed/",
+      "on": true
+    },
+    {
+      "name": "Sen. Chris Murphy",
+      "column": "left",
+      "url": "https://www.chrismurphyct.com/feed",
+      "on": true
+    },
+    {
+      "name": "Progressive Action Roundtable, New Haven",
+      "column": "left",
+      "url": "https://par-newhaven.org/feed/",
+      "on": true,
+      "skip": [
+        "Lecture",
+        "Commemoration",
+        "Getting Started"
+      ]
+    },
+    {
+      "name": "ACLU of Connecticut",
+      "column": "left",
+      "url": "https://www.acluct.org/feed/",
+      "on": true,
+      "skip": [
+        "Volunteer Spotlight",
+        "Board"
+      ]
+    },
+    {
+      "name": "UConn Today",
+      "column": "tech",
+      "url": "https://today.uconn.edu/feed/",
+      "on": true
+    },
+    {
+      "name": "Yale News",
+      "column": "tech",
+      "url": "https://news.yale.edu/news-rss",
+      "on": true
+    },
+    {
+      "name": "Lee Elci",
+      "column": "air-right",
+      "url": "https://www.spreaker.com/show/7297187/episodes/feed",
+      "on": true
+    },
+    {
+      "name": "Gary Byron",
+      "column": "air-right",
+      "url": "https://feeds.transistor.fm/mornings-with-gary-byron-podcast",
+      "on": true
+    },
+    {
+      "name": "The Wheelhouse, CT Public",
+      "column": "air-center",
+      "url": "https://www.omnycontent.com/d/playlist/ac0be969-d7df-460c-a66c-a6f900e1ebd1/253f0668-0463-4ab4-8eb3-a9fb004c97e7/095040de-af32-45ce-990f-a9fb004c97f5/podcast.rss",
+      "on": true
+    },
+    {
+      "name": "Where We Live, CT Public",
+      "column": "air-center",
+      "url": "https://www.omnycontent.com/d/playlist/ac0be969-d7df-460c-a66c-a6f900e1ebd1/eacb4e2f-1b3b-4a2d-a3f7-a9fb00618620/1580ec4b-de35-48fe-95b6-a9fb00618620/podcast.rss",
+      "on": true
+    },
+    {
+      "name": "Colin McEnroe, CT Public",
+      "column": "air-center",
+      "url": "https://www.omnycontent.com/d/playlist/ac0be969-d7df-460c-a66c-a6f900e1ebd1/71dc4a0f-e8ca-4021-aec9-aa030026042d/b695cb87-f6a9-4c76-8f11-aa030026043b/podcast.rss",
+      "on": true
+    },
+    {
+      "name": "CT Mirror podcast",
+      "column": "air-center",
+      "url": "https://ctmirror.org/feed/",
+      "match": [
+        "PODCAST:"
+      ],
+      "on": true
+    },
+    {
+      "name": "Dateline New Haven, WNHH",
+      "column": "air-center",
+      "url": "https://feeds.transistor.fm/dateline-new-haven-with-paul-bass",
+      "on": true
+    },
+    {
+      "name": "Between The Lines, WPKN",
+      "column": "air-left",
+      "url": "https://btlonline.org/feed/",
+      "on": true
+    },
+    {
+      "name": "Connecticrats, CT Democratic Party",
+      "column": "air-left",
+      "url": "https://feeds.castos.com/rpno",
+      "on": true
+    },
+    {
+      "name": "NBC Connecticut",
+      "column": "local",
+      "url": "https://www.nbcconnecticut.com/news/local/feed/",
+      "on": true
+    },
+    {
+      "name": "Hartford Business Journal",
+      "column": "local",
+      "url": "https://hartfordbusiness.com/feed/",
+      "on": true
+    },
+    {
+      "name": "r/Connecticut (needs Reddit's commercial permission first)",
+      "column": "local",
+      "url": "https://www.reddit.com/r/Connecticut/.rss",
+      "on": false
+    }
+  ]
+}

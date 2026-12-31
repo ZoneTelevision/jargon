@@ -1,2 +1,21 @@
-# jargon
-Connecticut News From Right Center &amp; Left 
+# Jargon
+
+A Connecticut headline page that rebuilds itself every 30 minutes.
+
+It gathers headlines from public feeds and links to the publishers. GitHub Actions runs `build.py` and publishes the `public` folder.
+
+## Run it
+- `justin.json`: the Just in list under the logo. New stories go on top and push older ones down the page. Pin a story there with the time you added it. Set `promote` to true on a pin to move it down into the main headline.
+- `lead.json`: the big headline. Change it by hand, or clear `headline` and the newest center story leads. `second` holds the two big headlines below it; empty the list and the two newest center stories fill in.
+- `national.json`: the band right under the logo. Set a headline by hand with `on` and `until`, with as many links per side as you like, or leave `on` false and let `auto` fill it from two free sources: National Weather Service alerts for Connecticut, and GDELT, which tracks what the big outlets are running. Auto needs the same crisis story from right, center and left outlets, five outlets in all.
+- `highlights.json`: which stories show in red, and small photos for stories in the columns.
+- `sources.json`: add a news feed or Substack (`https://NAME.substack.com/feed`), choose its column, set `on`.
+- Photos: run `python3 photos.py "Havana classic car"`, open `photos-found.html`, and copy the File: name you like into `commons` under `image` in `national.json` or `lead.json`. The build downloads it and writes the credit. It only accepts public domain, CC0 and CC BY photos. For your own photo, put it in `static` and fill in `file`, `alt` and `credit`.
+- Talk shows and podcasts go in the On the air section: use column `air-right`, `air-center` or `air-left` in `sources.json`.
+- `ads.json`: paste ad code into a slot.
+
+## Keep in mind
+- `python3 build.py --check` shows which feeds answer.
+- Credit GDELT. The page already does.
+- Before adding an ad network, name it on the privacy page.
+- Do not add a timed page reload. AdSense does not allow it.

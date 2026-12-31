@@ -1,0 +1,4 @@
+{
+ "_note": "Paste ad network code (AdSense etc.) into html. While html is empty, the slot shows the house ad.",
+ "slots": {"top":{"html":""},"right":{"html":""},"center":{"html":""},"left":{"html":""},"bottom":{"html":""}}
+}

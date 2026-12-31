@@ -1,0 +1,46 @@
+{
+ "_note": "Picked by hand: the big headline, its three angles, and two second headlines below. Clear headline, or empty second, to have the newest center stories fill in.",
+ "headline": "State unemployment system still offline after cyberattack",
+ "source": "State Department of Labor",
+ "url": "https://portal.ct.gov/dol/communications/press-room/2026/ct-dept-of-labor-reemployct-cyberattack-update-claimant-payments",
+ "image": {
+  "commons": "",
+  "commons_alt": "",
+  "file": "",
+  "alt": "",
+  "credit": "",
+  "credit_url": ""
+ },
+ "angles": [
+  {
+   "column": "right",
+   "title": "Lamont Admin’s “Re-Launch” Update On ReEmployCT: Still No Date, Still No Answers",
+   "source": "Connecticut Centinal",
+   "url": "https://connecticutcentinal.com/politics/2026/12/31/lamont-admins-re-launch-update-on-reemployct-still-no-date-still-no-answers/"
+  },
+  {
+   "column": "center",
+   "title": "Thousands in Connecticut still waiting on unemployment checks after cyberattack",
+   "source": "WFSB",
+   "url": "https://www.wfsb.com/2026/12/29/thousands-connecticut-still-waiting-unemployment-checks-after-cyberattack/"
+  },
+  {
+   "column": "left",
+   "title": "State Labor Department’s update on ReEmployCT and claimant payments",
+   "source": "Lamont administration",
+   "url": "https://portal.ct.gov/dol/communications/press-room/2026/ct-dept-of-labor-reemployct-cyberattack-update-claimant-payments"
+  }
+ ],
+ "second": [
+  {
+   "title": "New state law on AI chatbot safety goes into effect Jan. 1",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/30/new-state-law-on-ai-chatbot-safety-goes-into-effect-jan-1/yQgdBslvLYp32a0d943Xw"
+  },
+  {
+   "title": "State argues evidence against Michelle Troconis was overwhelming in response to appeal",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/30/state-argues-evidence-against-michelle-troconis-was-overwhelming-in-response-to-appeal/KBZStckma8zTASvWC898X"
+  }
+ ]
+}

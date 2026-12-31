@@ -1,0 +1,70 @@
+{
+ "_note": "The Just in list under the logo, newest first. New stories from the feeds go on top and push older ones down; whatever falls off the end moves down the page. To add one by hand, put it in pins with \"added\" set to the time now and \"date\" set to the story's date. Set hold: true to keep a pin at the very top. Set promote: true and it becomes the main headline; the old main headline drops to the first of the two below it. A pin leaves the list after fill_hours.",
+ "total": 10,
+ "fill_hours": 24,
+ "pins": [
+  {
+   "title": "State Among Nearly 30 Hit by Widespread Cyberattack",
+   "source": "CT Examiner",
+   "url": "https://ctexaminer.com/2026/12/31/state-among-more-than-30-hit-by-widespread-cyberattack/",
+   "promote": false,
+   "date": "2026-12-31T16:27:54+00:00",
+   "added": "2026-12-31T11:27:54-05:00",
+   "hold": false
+  },
+  {
+   "title": "Crews respond to overnight water main break in Waterbury",
+   "source": "FOX 61",
+   "url": "https://www.fox61.com/article/news/local/new-haven-county/waterbury/crews-respond-to-overnight-water-main-break-waterbury-connecticut/520-1d4b40d4-bc2b-4308-9166-5960ed4102eb",
+   "promote": false,
+   "date": "2026-12-31T12:00:00-05:00",
+   "added": "2026-12-31T09:30:00-05:00",
+   "hold": false
+  },
+  {
+   "title": "Connecticut Democrats Quietly Kill Government Oversight Committee As Majority Grows",
+   "source": "Connecticut Centinal",
+   "url": "https://connecticutcentinal.com/politics/2026/12/30/democrats-quietly-kill-government-oversight-committee-as-majority-grows/",
+   "promote": false,
+   "date": "2026-12-30T12:00:00-05:00",
+   "added": "2026-12-31T09:29:00-05:00",
+   "hold": false
+  },
+  {
+   "title": "Sen. Blumenthal looks to expand 'Head Start on Housing Act'",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/30/sen-blumenthal-looks-to-expand-head-start-on-housing-act/2KmcgchE14bbkPCO2othfG",
+   "promote": false,
+   "date": "2026-12-30T12:00:00-05:00",
+   "added": "2026-12-31T09:28:00-05:00",
+   "hold": false
+  },
+  {
+   "title": "Utility Contractors: Some Connecticut residents may have to wait a while for power to return",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/29/utility-contractors-some-connecticut-residents-may-have-to-wait-a-while-for-power-to-return/3QFde3umTlpfrLcBlwkmMr",
+   "promote": false,
+   "date": "2026-12-29T12:00:00-05:00",
+   "added": "2026-12-31T09:27:00-05:00",
+   "hold": false
+  },
+  {
+   "title": "Police: Passenger in Stamford carjacking may have been 'mastermind' behind crime",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/29/police-passenger-in-stamford-carjacking-may-have-been-mastermind-behind-crime/6KlLFL7V7mTj1c9dBZZSw4",
+   "promote": false,
+   "date": "2026-12-29T12:00:00-05:00",
+   "added": "2026-12-31T09:26:00-05:00",
+   "hold": false
+  },
+  {
+   "title": "Teen charged after striking 5-year-old while riding moped in Stratford",
+   "source": "News 12 Connecticut",
+   "url": "https://connecticut.news12.com/2026/12/30/teen-charged-after-striking-5-year-old-while-riding-moped-in-stratford/5KaVAJNNwqtYSoqnoLOxuu",
+   "promote": false,
+   "date": "2026-12-30T12:00:00-05:00",
+   "added": "2026-12-31T09:25:00-05:00",
+   "hold": false
+  }
+ ]
+}
