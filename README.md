@@ -1,6 +1,6 @@
 # Jargon
 
-A Connecticut headline page that rebuilds itself every 30 minutes.
+A Connecticut headline page that rebuilds itself every 15 to 30 minutes.
 
 It gathers headlines from public feeds and links to the publishers. GitHub Actions runs `build.py` and publishes the `public` folder.
 
@@ -20,3 +20,4 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - Credit GDELT. The page already does.
 - Before adding an ad network, name it on the privacy page.
 - Do not add a timed page reload. AdSense does not allow it.
+- The typewriter font is Courier Prime, under the SIL Open Font License in `static`.
