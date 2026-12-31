@@ -1,5 +1,5 @@
 {
-  "_note": "column: right, center, left, local, or air-right, air-center, air-left for talk shows and podcasts. on: false skips a source. match: only keep headlines containing one of these words. skip: drop headlines containing one of these. Run `python3 build.py --check` to see which feeds answer. Column tech keeps only technology headlines. Technology stories from center and local sources go to that section by themselves.",
+  "_note": "column: right, center, left, local, or air-right, air-center, air-left for talk shows and podcasts. on: false skips a source. match: only keep headlines containing one of these words. skip: drop headlines containing one of these. Run `python3 build.py --check` to see which feeds answer. Column tech keeps only technology headlines. Technology stories from center and local sources go to that section by themselves. Columns nat-right, nat-center and nat-left are for national outlets.",
   "sources": [
     {
       "name": "Connecticut Centinal",
@@ -113,6 +113,60 @@
       "name": "Yale News",
       "column": "tech",
       "url": "https://news.yale.edu/news-rss",
+      "on": true
+    },
+    {
+      "name": "Daily Signal",
+      "column": "nat-right",
+      "url": "https://www.dailysignal.com/feed/",
+      "on": true
+    },
+    {
+      "name": "Daily Caller",
+      "column": "nat-right",
+      "url": "https://dailycaller.com/feed/",
+      "on": true
+    },
+    {
+      "name": "Washington Examiner",
+      "column": "nat-right",
+      "url": "https://www.washingtonexaminer.com/feed",
+      "on": true
+    },
+    {
+      "name": "The Hill",
+      "column": "nat-center",
+      "url": "https://thehill.com/homenews/feed/",
+      "on": true
+    },
+    {
+      "name": "States Newsroom",
+      "column": "nat-center",
+      "url": "https://statesnewsroom.com/feed/",
+      "on": true
+    },
+    {
+      "name": "PBS News",
+      "column": "nat-center",
+      "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
+      "on": true
+    },
+    {
+      "name": "Common Dreams",
+      "column": "nat-left",
+      "url": "https://www.commondreams.org/feeds/news.rss",
+      "on": true
+    },
+    {
+      "name": "Mother Jones",
+      "column": "nat-left",
+      "url": "https://www.motherjones.com/feed/",
+      "on": true
+    },
+    {
+      "name": "The American Prospect",
+      "column": "nat-left",
+      "url": "https://prospect.org/feed/",
       "on": true
     },
     {

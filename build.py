@@ -14,7 +14,7 @@ except Exception: TZ = dt.timezone.utc
 
 ROOT = pathlib.Path(__file__).parent
 AGENT = "JargonNewsBot/1.0"
-PER_COLUMN, PER_SOURCE, MAX_AGE_DAYS = {"local": 12, "tech": 9, "air-right": 5, "air-center": 5, "air-left": 5}, 4, 30
+PER_COLUMN, PER_SOURCE, MAX_AGE_DAYS = {"local": 12, "tech": 9, "nat-right": 5, "nat-center": 5, "nat-left": 5, "air-right": 5, "air-center": 5, "air-left": 5}, 4, 30
 load = lambda p: json.loads((ROOT / p).read_text("utf-8"))
 esc = lambda s: html.escape(str(s), quote=True)
 web = lambda u: urlsplit(u).scheme in ("http", "https")
@@ -79,7 +79,7 @@ def parse(raw, src):
         if src.get("match") and not any(m.lower() in (title + " ").lower() for m in src["match"]): continue
         if any(m.lower() in title.lower() for m in src.get("skip", [])): continue
         tags = " | ".join((c.get("term") or c.text or "") for c in e if c.tag.split("}")[-1] == "category")
-        if src["column"] in ("center", "local", "tech") and OPINION.search(f"{tags} | {title} | {urlsplit(link).path}"): continue   # newsroom opinion is placed by hand, right or left
+        if src["column"] in ("center", "local", "tech", "nat-center") and OPINION.search(f"{tags} | {title} | {urlsplit(link).path}"): continue   # newsroom opinion is placed by hand, right or left
         out.append(dict(title=title, url=link, date=date.isoformat(), source=src["name"], column=src["column"]))
     return out
 
@@ -101,14 +101,14 @@ def collect(check=False):
     return items
 
 def pick(items, now, skip=()):
-    cols, seen, count = {c: [] for c in ("right", "center", "left", "local", "tech", "air-right", "air-center", "air-left")}, set(skip), {}
+    cols, seen, count = {c: [] for c in ("right", "center", "left", "local", "tech", "nat-right", "nat-center", "nat-left", "air-right", "air-center", "air-left")}, set(skip), {}
     for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
         key = re.sub(r"\W+", "", i["title"].lower())
         if i["url"] in seen or key in seen or not -1 <= (now - when(i["date"])).days <= MAX_AGE_DAYS: continue
         c = section(i)
         if not c: continue
         n = count.get((c, i["source"]), 0)
-        if len(cols[c]) >= PER_COLUMN.get(c, 10) or n >= (2 if c.startswith("air-") else PER_SOURCE): continue
+        if len(cols[c]) >= PER_COLUMN.get(c, 10) or n >= (2 if c[:4] in ("air-", "nat-") else PER_SOURCE): continue
         seen |= {i["url"], key}; count[c, i["source"]] = n + 1; cols[c].append(i)
     return cols
 
@@ -125,8 +125,9 @@ def newest(items, just, used, now):
     out = [p for p in just["pins"] if p["url"] not in used and (p.get("hold") or fresh(p["added"]))]
     seen = set(used) | {p["url"] for p in out}; count = {}; feed = []
     for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
+        if i["column"].startswith("nat-") and count.get("nation", 0) >= just["national"]: continue   # mostly Connecticut
         if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 2: continue
-        seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; feed.append(i)
+        seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
     return out[:just["total"]]
@@ -154,12 +155,13 @@ def day(i):
     d = when(i["date"]).astimezone(TZ); return f"{d:%b} {d.day}"
 
 def greeting(now):
-    g = load("greeting.json"); live = lambda x: (not x.get("from") or when(x["from"]) <= now) and (not x.get("until") or now < when(x["until"]))
-    if not g["on"] or not live(g): return ""
-    L = "".join(f"<li>{link(x)}<small>{esc(x['source'])}</small></li>" for x in g["links"] if live(x))
+    """The page's own clock shows and hides this, so it changes on time even between builds."""
+    g = load("greeting.json")
+    if not g["on"] or now >= when(g["until"]): return ""
+    L = "".join(f"<li>{link(x)}<small>{esc(x['source'])}</small></li>" for x in g["links"])
     art = f'<img src="static/{esc(g["art"])}" alt="{esc(g["art_alt"])}" width="1200" height="430">' if g.get("art") else ""
     first = f'<p class="launch"><a href="{esc(g["launch"]["url"])}">{esc(g["launch"]["title"])}</a></p>' if g.get("launch") else ""
-    return f'<section class="hny"><div class="w">{art}<h2>{esc(g["headline"])}</h2>{first}<ul>{L}</ul></div></section>'
+    return f'<section class="hny" data-from="{esc(g["from"])}" data-until="{esc(g["until"])}"{"" if now >= when(g["from"]) else " hidden"}><div class="w">{art}<h2>{esc(g["headline"])}</h2>{first}<ul>{L}</ul></div></section>'
 
 TITLE = "Jargon | Connecticut News, Politics and Headlines"
 DESC = "Connecticut news on one page: today’s headlines and politics from the right, the center and the left, plus local news, technology and talk radio."
@@ -184,12 +186,15 @@ def search_files(out, now):
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", "utf-8")
 
 def render(items, now, auto=None, fill=True):
-    ads, just = load("ads.json"), load("justin.json"); lead = promote(load("lead.json"), just)
+    ads, just = load("ads.json"), load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = promote(load("lead.json"), just)
     if fill: photos.attach(lead)
     has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
     nat_on = bool(nat["on"] and nat["headline"] and web(nat["url"]) and ends and now < ends)
     if nat_on and fill: photos.attach(nat)
+    if not nat_on and not auto and fill:   # no emergency: lead with a story all three sides are covering today
+        auto = national.biggest([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400], dict(load("national.json")["auto"], min_outlets=3, any_topic=True))
+        if auto: auto["credit"] = False
     if not nat_on and auto: nat, nat_on = auto, True
     used = ([a["url"] for a in nat["angles"]] + [nat["url"]] if nat_on else []) + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
     top = newest([i for i in items if not i["column"].startswith("air-")] if fill else [], just, used, now)

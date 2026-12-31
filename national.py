@@ -39,8 +39,8 @@ def biggest(items, cfg):
     for i in items: i["w"] = words(i["title"])
     best = None
     for seed in items:
-        if seed["column"] != "center" or not seed["w"] & crisis: continue
-        group = [i for i in items if len(i["w"] & seed["w"]) >= 2 and i["w"] & seed["w"] & crisis]
+        if seed["column"] != "center" or not (cfg.get("any_topic") or seed["w"] & crisis): continue
+        group = [i for i in items if len(i["w"] & seed["w"]) >= 2 and (cfg.get("any_topic") or i["w"] & seed["w"] & crisis)]
         outlets = {i["source"] for i in group}
         if {i["column"] for i in group} == {"right", "center", "left"} and len(outlets) >= cfg["min_outlets"] and (best is None or len(outlets) > best[0]):
             best = (len(outlets), seed, group)
