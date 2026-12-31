@@ -252,4 +252,5 @@ if __name__ == "__main__":
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
     extra_pages(out); search_files(out, now)
     shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True)
+    shutil.copy(ROOT / "static/favicon.ico", out / "favicon.ico")   # where browsers look by default
     print("built public/index.html")
