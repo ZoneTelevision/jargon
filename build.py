@@ -157,14 +157,9 @@ def greeting(now):
     g = load("greeting.json"); live = lambda x: (not x.get("from") or when(x["from"]) <= now) and (not x.get("until") or now < when(x["until"]))
     if not g["on"] or not live(g): return ""
     L = "".join(f"<li>{link(x)}<small>{esc(x['source'])}</small></li>" for x in g["links"] if live(x))
+    art = f'<img src="static/{esc(g["art"])}" alt="{esc(g["art_alt"])}" width="1200" height="430">' if g.get("art") else ""
     first = f'<p class="launch"><a href="{esc(g["launch"]["url"])}">{esc(g["launch"]["title"])}</a></p>' if g.get("launch") else ""
-    return f'<section class="hny"><div class="w"><h2>{BURST}<span>{esc(g["headline"])}</span>{BURST}</h2>{first}<ul>{L}</ul></div></section>'
-
-def burst():
-    import math
-    ray = lambda k, r0, r1, c: f'<path stroke="{c}" d="M{50 + r0 * math.cos(k):.1f} {50 + r0 * math.sin(k):.1f}L{50 + r1 * math.cos(k):.1f} {50 + r1 * math.sin(k):.1f}"/>'
-    return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round">' + "".join(ray(n * math.pi / 6, 14, 46 if n % 2 else 34, ("#e5322d", "#2f7de1", "#c98a00")[n % 3]) for n in range(12)) + "</svg>"
-BURST = burst()
+    return f'<section class="hny"><div class="w">{art}<h2>{esc(g["headline"])}</h2>{first}<ul>{L}</ul></div></section>'
 
 TITLE = "Jargon | Connecticut News, Politics and Headlines"
 DESC = "Connecticut news on one page: today’s headlines and politics from the right, the center and the left, plus local news, technology and talk radio."

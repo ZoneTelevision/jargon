@@ -1,15 +1,44 @@
 {
- "_note": "A holiday band under Just in. It shows between from and until, then goes away by itself. Each link can have its own from and until. Set on to false to hide it.",
+ "_note": "A holiday band under Just in. It shows between from and until, then goes away by itself. Each link can have its own from and until. Set on to false to hide it. art is a wide picture in the static folder.",
  "on": true,
  "from": "2026-12-31T00:00:00-05:00",
  "until": "2027-01-02T00:00:00-05:00",
- "headline": "Happy New Year, Connecticut!",
- "launch": {"title": "Jargon launches: Connecticut news from the right, the center and the left", "url": "launch.html"},
+ "headline": "Happy New Year, Connecticut!",
+ "launch": {
+  "title": "Jargon launches: Connecticut news from the right, the center and the left",
+  "url": "launch.html"
+ },
  "links": [
-  {"title": "First Night Hartford: live music, family activities and two fireworks displays to ring in 2027", "source": "MetroHartford Alliance", "url": "https://www.metrohartford.com/newsroom/first-night-hartford-announces-a-packed-lineup-of-live-music-family-activities-interactive-arts-and-two-fireworks-displays-to-ring-in-2027", "until": "2027-01-01T00:30:00-05:00"},
-  {"title": "New Year's Eve Events in Connecticut", "source": "CTvisit", "url": "https://ctvisit.com/articles/new-years-eve-events-connecticut", "until": "2027-01-01T00:30:00-05:00"},
-  {"title": "CT DEEP Offering First Day Hikes On New Year's Day", "source": "CT News Junkie", "url": "https://ctnewsjunkie.com/2026/12/30/ct-deep-offering-first-day-hikes-on-new-years-day/"},
-  {"title": "Hartford's Full Weekend Guide: First Night Fireworks, Disney On Ice And Dinner 20 Stories Up", "source": "Patch", "url": "https://patch.com/connecticut/hartford/hartfords-full-weekend-guide-first-night-fireworks-disney-ice-dinner-20-stories", "from": "2027-01-01T00:30:00-05:00"},
-  {"title": "New laws going into effect for Connecticut on Jan. 1, 2027", "source": "NBC Connecticut", "url": "https://www.nbcconnecticut.com/news/local/draft-connecticut-new-laws-jan-1/3805698/", "from": "2027-01-01T00:30:00-05:00"}
- ]
+  {
+   "title": "First Night Hartford: live music, family activities and two fireworks displays to ring in 2027",
+   "source": "MetroHartford Alliance",
+   "url": "https://www.metrohartford.com/newsroom/first-night-hartford-announces-a-packed-lineup-of-live-music-family-activities-interactive-arts-and-two-fireworks-displays-to-ring-in-2027",
+   "until": "2027-01-01T00:30:00-05:00"
+  },
+  {
+   "title": "New Year's Eve Events in Connecticut",
+   "source": "CTvisit",
+   "url": "https://ctvisit.com/articles/new-years-eve-events-connecticut",
+   "until": "2027-01-01T00:30:00-05:00"
+  },
+  {
+   "title": "CT DEEP Offering First Day Hikes On New Year's Day",
+   "source": "CT News Junkie",
+   "url": "https://ctnewsjunkie.com/2026/12/30/ct-deep-offering-first-day-hikes-on-new-years-day/"
+  },
+  {
+   "title": "Hartford's Full Weekend Guide: First Night Fireworks, Disney On Ice And Dinner 20 Stories Up",
+   "source": "Patch",
+   "url": "https://patch.com/connecticut/hartford/hartfords-full-weekend-guide-first-night-fireworks-disney-ice-dinner-20-stories",
+   "from": "2027-01-01T00:30:00-05:00"
+  },
+  {
+   "title": "New laws going into effect for Connecticut on Jan. 1, 2027",
+   "source": "NBC Connecticut",
+   "url": "https://www.nbcconnecticut.com/news/local/draft-connecticut-new-laws-jan-1/3805698/",
+   "from": "2027-01-01T00:30:00-05:00"
+  }
+ ],
+ "art": "happy-2027.svg",
+ "art_alt": "2027 with fireworks"
 }
