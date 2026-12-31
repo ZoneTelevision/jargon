@@ -20,6 +20,7 @@ header{text-align:center;padding-top:22px}header svg{width:min(400px,72vw);heigh
 figure{margin:12px auto 14px;width:min(420px,100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
 li figure{width:min(200px,100%);margin:0 0 6px}
 .nat{text-align:center;padding-block:18px 24px}.nat h2{font-size:clamp(28px,4.6vw,40px);line-height:1.2;max-width:840px;margin:0 auto 18px}
+.hny{text-align:center;padding-top:14px}.hny .w>*{max-width:1240px}.hny h2{display:flex;justify-content:center;align-items:center;gap:14px;font-size:clamp(24px,3.6vw,34px);line-height:1.2;border-top:1px solid var(--line);padding-top:18px}.hny svg{flex:none;width:44px;height:44px}.hny .launch{font-size:17px;margin:8px 0 16px}.hny .launch a{color:var(--hot)}.hny ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left;border-bottom:1px solid var(--line);padding-bottom:18px}
 .lead{text-align:center;padding-block:20px 24px}.lead h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;max-width:840px;margin:auto}
 .nat ul,.angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left}.angles{margin-top:22px}
 .nat li,.angles>*{border-top:4px solid #000;padding-top:9px}.nat .r,.angles .r,.cols>.r h2{border-color:var(--red)}.nat .l,.angles .l,.cols>.l h2{border-color:var(--blue)}.nat li div+div{margin-top:12px}
@@ -31,11 +32,11 @@ li figure{width:min(200px,100%);margin:0 0 6px}
 .local{border-top:1px solid var(--line);padding-block:18px 28px}.local h2{padding-bottom:6px}.local ul{columns:3 230px;column-gap:36px}.local li{padding:10px 0;break-inside:avoid}
 footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:26px}footer h2{font-size:16px;margin-bottom:6px}footer nav a{display:inline-block;padding:7px 0}footer p{font-size:14px;max-width:60ch}
 @media(max-width:900px){.cols>*{padding-inline:12px}}
-@media(max-width:600px){body,.now li{font-size:16px;line-height:1.5}.nat ul,.angles{grid-template-columns:minmax(0,1fr);gap:16px}.second,.cols{display:block}.second h2{padding:8px 0 18px}.second h2+h2{border-left:0;border-top:1px solid var(--line);padding-top:18px}.cols>*{padding:0 0 20px!important;border:0}.cols h2+p{min-height:0}}
+@media(max-width:600px){body,.now li{font-size:16px;line-height:1.5}.nat ul,.angles,.hny ul{grid-template-columns:minmax(0,1fr);gap:16px}.second,.cols{display:block}.second h2{padding:8px 0 18px}.second h2+h2{border-left:0;border-top:1px solid var(--line);padding-top:18px}.cols>*{padding:0 0 20px!important;border:0}.cols h2+p{min-height:0}}
 </style>
 <script>if(navigator.globalPrivacyControl){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}</script></head><body>
 <header class="w">{{LOGO}}<div class="date"><span>Everything Connecticut</span><a href="tips.html">Send us a tip</a><span>{{UPDATED}}</span></div></header>
-{{JUSTIN}}{{NATIONAL}}<main class="w">
+{{JUSTIN}}{{GREETING}}{{NATIONAL}}<main class="w">
 {{AD_top}}
 <section class="lead">{{LEADPIC}}<h1>{{LEAD}}</h1>{{ANGLES}}</section>
 {{SECOND}}
@@ -49,7 +50,7 @@ footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer 
 <section class="local"><h2>Around the state</h2><ul>{{local}}</ul></section>
 {{AD_bottom}}
 </main>
-<footer><div class="w"><div><h2>How the columns work</h2><p>Jargon gathers Connecticut news and politics from around the state and links straight to the source. Sources are sorted by who is speaking. Party caucuses, elected officials, advocacy groups and opinion pieces go right or left. Newsrooms go in the center for their reporting, unless they have a clear political lean.</p></div><div><h2>Links</h2><p>Every headline goes to the publisher’s own page. A link is not an endorsement.</p></div><div><h2>Advertise</h2><p>{{CONTACT}}</p></div><nav><h2>Jargon</h2><p><a href="about.html">About</a><br><a href="tips.html">Send us a tip</a><br><a href="contact.html">Contact</a><br><a href="privacy.html">Privacy</a></p></nav></div></footer>
+<footer><div class="w"><div><h2>How the columns work</h2><p>Jargon gathers Connecticut news and politics from around the state and links straight to the source. Sources are sorted by who is speaking. Party caucuses, elected officials, advocacy groups and opinion pieces go right or left. Newsrooms go in the center for their reporting, unless they have a clear political lean.</p></div><div><h2>Links</h2><p>Every headline goes to the publisher’s own page. A link is not an endorsement.</p></div><div><h2>Advertise</h2><p>{{CONTACT}}</p></div><nav><h2>Jargon</h2><p><a href="about.html">About</a><br><a href="launch.html">Why we launched</a><br><a href="tips.html">Send us a tip</a><br><a href="contact.html">Contact</a><br><a href="privacy.html">Privacy</a></p></nav></div></footer>
 <script>
 /* Every 5 minutes, bring new stories into Just in. The page and its ads never reload. */
 async function freshen(){

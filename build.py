@@ -153,6 +153,19 @@ def link(i):
 def day(i):
     d = when(i["date"]).astimezone(TZ); return f"{d:%b} {d.day}"
 
+def greeting(now):
+    g = load("greeting.json"); live = lambda x: (not x.get("from") or when(x["from"]) <= now) and (not x.get("until") or now < when(x["until"]))
+    if not g["on"] or not live(g): return ""
+    L = "".join(f"<li>{link(x)}<small>{esc(x['source'])}</small></li>" for x in g["links"] if live(x))
+    first = f'<p class="launch"><a href="{esc(g["launch"]["url"])}">{esc(g["launch"]["title"])}</a></p>' if g.get("launch") else ""
+    return f'<section class="hny"><div class="w"><h2>{BURST}<span>{esc(g["headline"])}</span>{BURST}</h2>{first}<ul>{L}</ul></div></section>'
+
+def burst():
+    import math
+    ray = lambda k, r0, r1, c: f'<path stroke="{c}" d="M{50 + r0 * math.cos(k):.1f} {50 + r0 * math.sin(k):.1f}L{50 + r1 * math.cos(k):.1f} {50 + r1 * math.sin(k):.1f}"/>'
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round">' + "".join(ray(n * math.pi / 6, 14, 46 if n % 2 else 34, ("#e5322d", "#2f7de1", "#c98a00")[n % 3]) for n in range(12)) + "</svg>"
+BURST = burst()
+
 TITLE = "Jargon | Connecticut News, Politics and Headlines"
 DESC = "Connecticut news on one page: today’s headlines and politics from the right, the center and the left, plus local news, technology and talk radio."
 
@@ -195,6 +208,7 @@ def render(items, now, auto=None, fill=True):
     svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
     et = now.astimezone(TZ)
     v["LOGO"] = svg
+    v["GREETING"] = greeting(now)
     v["SEO"] = seo("", TITLE, DESC, True)
     v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
     v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}, {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
@@ -218,6 +232,7 @@ def extra_pages(out):
     v = dict(LOGO=svg, DATE=esc(site["privacy_date"]), MAILTO=esc(mail),
         TIPNOTE="This opens your own email app with the tip filled in, so you can check it and press send." if mail else "Tips open at launch, when our address is up.",
         EMAIL=f'Write to us at <a href="mailto:{esc(mail)}">{esc(mail)}</a>.' if mail else "Our contact address will be posted here at launch.",
+        OWNER=esc(site["publisher"].strip() or "its owners"),
         PUBLISHER=f'Jargon is published by {esc(site["publisher"])}.' if site["publisher"].strip() else "Publisher details will be posted here at launch.")
     shell = (ROOT / "page.html").read_text("utf-8")
     fill = lambda s, d: re.sub(r"\{\{(\w+)\}\}", lambda m: d[m[1]], s)
