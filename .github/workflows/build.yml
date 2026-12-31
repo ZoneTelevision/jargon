@@ -4,10 +4,10 @@ on:
   push: {branches: [main]}
   workflow_dispatch:
 permissions: {contents: read, pages: write, id-token: write}
-concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   build:
     runs-on: ubuntu-latest
+    concurrency: {group: pages, cancel-in-progress: false}
     environment: {name: github-pages}
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +23,16 @@ jobs:
         run: sleep 45
       - if: steps.first.outcome == 'failure'   # GitHub sometimes says "try again later"
         uses: actions/deploy-pages@v4
+  # Backup timer. Until GitHub's schedule starts firing, each run starts the next one 20 minutes later.
+  # A newer run replaces an older wait, and the first scheduled run ends the chain.
+  next:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: {group: next, cancel-in-progress: true}
+    permissions: {actions: write}
+    steps:
+      - if: github.event_name != 'schedule'
+        run: sleep 1200 && gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env: {GH_TOKEN: "${{ github.token }}"}

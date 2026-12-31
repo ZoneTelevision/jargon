@@ -179,6 +179,17 @@ def seo(path, title, desc, home=False):
         out += '\n<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
     return out
 
+def new_tabs(page):
+    """Stories open in a new tab, so Jargon stays open behind them."""
+    return re.sub(r'<a (?![^>]*target=)([^>]*href="https?://)', r'<a target="_blank" rel="noopener" \1', page)
+
+def analytics():
+    """Google Analytics, without ad tracking, and not at all for readers who send the Global Privacy Control signal."""
+    k = load("site.json").get("analytics_id", "").strip()
+    if not k: return ""
+    if not re.fullmatch(r"G-[A-Z0-9]{4,20}", k): sys.exit("site.json: analytics_id should look like G-XXXXXXXXXX")
+    return f"""<script>if(!navigator.globalPrivacyControl){{const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id={k}";document.head.append(s);window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{k}",{{allow_google_signals:false,allow_ad_personalization_signals:false}})}}</script>"""
+
 def search_files(out, now):
     base = load("site.json")["url"].rstrip("/") + "/"
     rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html")))
@@ -222,7 +233,7 @@ def render(items, now, auto=None, fill=True):
         size = "wide" if name in ("top", "bottom") else "box"
         v["AD_" + name] = f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"] or "<b>Your ad here</b>Reach Connecticut readers"}</aside>'
     v["CONTACT"] = f'Ad space is available. Write to {esc(load("site.json")["contact_email"])}.' if load("site.json")["contact_email"] else "Ad space is available at the top, in each column and at the bottom of the page."
-    return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], (ROOT / "template.html").read_text("utf-8"))
+    return new_tabs(re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], (ROOT / "template.html").read_text("utf-8"))).replace("</head>", analytics() + "</head>", 1)
 
 def extra_pages(out):
     site = load("site.json"); mail = site["contact_email"].strip()
@@ -232,6 +243,7 @@ def extra_pages(out):
     v = dict(LOGO=svg, DATE=esc(site["privacy_date"]), MAILTO=esc(mail),
         TIPNOTE="This opens your own email app with the tip filled in, so you can check it and press send." if mail else "Tips open at launch, when our address is up.",
         EMAIL=f'Write to us at <a href="mailto:{esc(mail)}">{esc(mail)}</a>.' if mail else "Our contact address will be posted here at launch.",
+        COUNTING='<li><b>Visitor counts.</b> We use Google Analytics to see how many people visit, which pages and links they use, their general area and their type of device. It sets cookies. Its ad features are turned off, and it does not load if your browser sends the Global Privacy Control signal. You can also block it with <a href="https://tools.google.com/dlpage/gaoptout">Google’s opt-out tool</a>.</li>' if site.get("analytics_id", "").strip() else "",
         OWNER=esc(site["publisher"].strip() or "its owners"),
         PUBLISHER=f'Jargon is published by {esc(site["publisher"])}.' if site["publisher"].strip() else "Publisher details will be posted here at launch.")
     shell = (ROOT / "page.html").read_text("utf-8")
@@ -239,7 +251,7 @@ def extra_pages(out):
     for p in sorted((ROOT / "pages").glob("*.html")):
         head, body = p.read_text("utf-8").split("-->", 1)
         title, desc = [x.strip() for x in head.replace("<!--", "").split("|", 1)]
-        (out / p.name).write_text(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v))), "utf-8")
+        (out / p.name).write_text(new_tabs(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v)))).replace("</head>", analytics() + "</head>", 1), "utf-8")
 
 if __name__ == "__main__":
     now = dt.datetime.now(dt.timezone.utc)

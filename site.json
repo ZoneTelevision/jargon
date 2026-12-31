@@ -1,7 +1,8 @@
 {
- "_note": "contact_email shows on the Contact, About and Privacy pages. publisher is the person or company named on the About page. While either is empty, build.py warns you, and the pages say it is on the way. url is the site's address, used for search engines and share cards.",
+ "_note": "contact_email shows on the Contact, About and Privacy pages. publisher is the person or company named on the About page. While either is empty, build.py warns you, and the pages say it is on the way. url is the site's address, used for search engines and share cards. analytics_id is the Google Analytics measurement ID, like G-XXXXXXXXXX; empty means no visitor counting.",
  "url": "https://jargon.news",
  "contact_email": "",
  "publisher": "Yankee Tea Publishing Company",
- "privacy_date": "December 31, 2026"
+ "privacy_date": "December 31, 2026",
+ "analytics_id": ""
 }
