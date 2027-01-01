@@ -161,7 +161,8 @@
       "name": "PBS News",
       "column": "nat-left",
       "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
-      "on": true
+      "on": true,
+      "column_only": true
     },
     {
       "name": "Common Dreams",

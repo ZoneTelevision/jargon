@@ -119,6 +119,10 @@ def promote(lead, just):
     old = [dict(title=lead["headline"], url=lead["url"], source=lead.get("source", ""))] if lead["headline"] else []
     return dict(headline=up["title"], url=up["url"], source=up["source"], angles=[], second=old + lead.get("second", []))
 
+def column_only():
+    """Sources that stay in their own column: never in Just in, never posted to X or Facebook."""
+    return {s["name"] for s in load("sources.json")["sources"] if s.get("column_only")}
+
 def newest(items, just, used, now):
     """Newest first. A new story goes on top and pushes the oldest off the end. "hold" keeps a pin at the top."""
     fresh = lambda s: 0 <= (now - when(s)).total_seconds() / 3600 <= just["fill_hours"]
@@ -292,7 +296,7 @@ def render(items, now, auto=None, fill=True):
     render.top = [n["headline"] for n in nats]
     nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
     used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
-    top = newest([i for i in items if not i["column"].startswith("air-")] if fill else [], just, used, now)
+    top = newest([i for i in items if not i["column"].startswith("air-") and i["source"] not in column_only()] if fill else [], just, used, now)
     items = items + [dict(p, column="local") for p in just["pins"] if p["url"] not in {i["url"] for i in items}]   # bumped pins move down the page
     cols = pick(items, now, [t["url"] for t in top] + nat_urls + ([a["url"] for a in lead["angles"]] + [lead["url"]] if has else []) + [s["url"] for s in lead.get("second", [])])
     if not has and cols["center"]:
@@ -342,7 +346,7 @@ if __name__ == "__main__":
     page_numbers(out, items, now); extra_pages(out); search_files(out, now)
     if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
-        sent = social.update([dict(i, column=section(i)) for i in items if section(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
+        sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only()], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"
         (out / "posts.xml").write_text(social.feed(sent, base, when), "utf-8")
         def art(s):
