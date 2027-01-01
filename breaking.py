@@ -19,18 +19,18 @@ def news(top, now, items, alert=None, log=(), trends=()):
     s = next(iter(national.top_stories(day, now, log, trends)), None)
     return s["headline"] if s and s["outlets"] >= national.BREAKING and s["headline"] not in top else None
 
-def look(top, log=()):
+def look(top, log=(), x=()):
     nat, now = build.load("national.json"), dt.datetime.now(dt.timezone.utc)
     try: alert = national.weather(build.get, nat["auto"], now)
     except Exception as e: alert = None; print("FAIL      weather", e)
     if nat["on"] and not alert: return None   # a headline set by hand stays put
-    return news(top, now, feeds(), alert, log, rotate.trending(build.get))
+    return news(top, now, feeds(), alert, log, rotate.trending(build.get, x))
 
 if __name__ == "__main__":
-    top, log = (json.loads(os.environ.get(k) or "[]") for k in ("TOP", "DONE"))
+    top, log, x = (json.loads(os.environ.get(k) or "[]") for k in ("TOP", "DONE", "X"))
     for n in range(4):
         time.sleep(300)
         if n == 3: break
-        try: found = look(top, log)
+        try: found = look(top, log, x)
         except Exception as e: found = None; print("FAIL     ", e)
         if found: print("BREAKING ", found); break

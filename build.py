@@ -136,6 +136,7 @@ def newest(items, just, used, now):
     for i in sorted(items, key=early, reverse=True):
         if i["column"].startswith("nat-") and count.get("nation", 0) >= just["national"]: continue   # mostly Connecticut
         if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 3: continue
+        if i["column"].startswith("nat-") and any(rotate.same(i["title"], o["title"]) for o in feed if o["column"].startswith("nat-")): continue   # one headline per national story
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
@@ -354,11 +355,12 @@ if __name__ == "__main__":
     items = load("data/seed.json") if "--seed" in sys.argv else collect()
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv, rotate.trending(get) if "--seed" not in sys.argv else ()), "utf-8")
+    x = rotate.x_trends(now, os.environ.get("X_BEARER", "")) if "--seed" not in sys.argv else []
+    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv, rotate.trending(get, x) if "--seed" not in sys.argv else ()), "utf-8")
     if "--seed" not in sys.argv:
         for kind, titles in render.shown.items(): rotate.record(kind, titles, now)
     page_numbers(out, items, now); extra_pages(out); search_files(out, now)
-    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\n")   # for breaking.py
+    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\nx=" + json.dumps(x) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only()], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"

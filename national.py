@@ -65,7 +65,7 @@ GENERIC = set("house white senate democrat republican gop court judge federal go
 SAME = {w: "strike" for w in "strike bombing bomb bombed attack airstrike war invasion military".split()}
 SAME.update(unemployed="unemployment", jobless="unemployment", reemployct="unemployment")
 SPORTS = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|quarterback|touchdown|playoffs?|falcons|super bowl|teammate|coach|bowl game|heisman)\b", re.I)
-ROUNDUP = re.compile(r"\b(best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
+ROUNDUP = re.compile(r"\b(new year['\u2019]?s (eve|day|bash|resolutions?)|ring in|best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
 TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (
     ("cuba|havana|castro", "cuba", ""),
     ("supreme court|justices|scotus", "court", "Illustration of the Supreme Court building"),

@@ -2,7 +2,7 @@
 Heat goes up with: how many outlets have the story, how recently each one posted about it, whether right, center and left all have it,
 whether people are searching for it on Google right now, and whether it is one of the subjects in topics.json. It cools as the articles age and the longer the headline has been up.
 Everything is scored again on every update. Also picks the state headlines from the Connecticut feeds."""
-import datetime as dt, html, json, math, pathlib, re
+import datetime as dt, html, json, math, pathlib, re, urllib.request
 import xml.etree.ElementTree as ET
 import national
 
@@ -26,18 +26,51 @@ def record(kind, titles, now, file=FILE):
         r["last"] = now.isoformat()
     file.write_text(json.dumps([r for r in log if hours(now, r["first"]) < 72], ensure_ascii=False), "utf-8")
 
-def trending(get):
-    """What people are searching on Google now, in Connecticut and nationally. Only used for scoring, never shown."""
+X_EVERY = 1    # hours between paid looks at X, about $7 a month
+
+def _x(key):
+    req = urllib.request.Request("https://api.x.com/2/trends/by/woeid/23424977?max_trends=50&trend.fields=trend_name,tweet_count", headers={"Authorization": "Bearer " + key, "User-Agent": "JargonNewsBot/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as r: return json.loads(r.read(500_000))
+
+def x_trends(now, key, ask=_x, file=FILE):
+    """U.S. trends from X's own paid service. Off until the X_BEARER secret is set. Looks once an hour and remembers the answer in between."""
+    if not key: return []
+    log = json.loads(file.read_text("utf-8")) if file.exists() else []
+    old = next((r for r in log if r["kind"] == "_x"), None)
+    if old and hours(now, old["first"]) < X_EVERY - 0.1: return old["data"]
+    try:
+        out = []
+        for t in ask(key).get("data", []):
+            name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", t["trend_name"].lstrip("#"))
+            if not re.search(r"\bvs?\b", name) and not national.SPORTS.search(name): out.append(dict(name=name, heat=min(3, max(0.5, math.log10(t.get("tweet_count") or 1) - 2.5)), titles=[]))
+        print(f"ok        X trends: {len(out)}")
+    except Exception as e: out = old["data"] if old else []; print("FAIL      X trends:", type(e).__name__, getattr(e, "code", ""))
+    file.write_text(json.dumps([r for r in log if r["kind"] != "_x"] + [dict(kind="_x", title="", first=now.isoformat(), data=out)], ensure_ascii=False), "utf-8")
+    return out
+
+def bluesky(get):
+    out = []
+    for t in json.loads(get("https://public.api.bsky.app/xrpc/app.bsky.unspecced.getTrends?limit=20")).get("trends", []):
+        if t.get("category") not in ("sports", "culture"): out.append(dict(name=t["displayName"], heat=min(3, max(0.5, math.log10(t.get("postCount") or 1) - 2)), titles=[t["displayName"]]))
+    return out
+
+def trending(get, x=()):
+    """What people are searching on Google and talking about on X and Bluesky. Only used for scoring, never shown.
+    Bluesky leans left and X leans right, so Bluesky counts only while X does too."""
     out = []
     for place in ("US-CT", "US"):
         try:
             raw = get("https://trends.google.com/trending/rss?geo=" + place)
             if b"<!ENTITY" in raw: raise ValueError("feed declares entities, refused")
-            for e in ET.fromstring(raw).iter("item"):
-                f = [(c.tag.split("}")[-1], html.unescape(c.text or "")) for c in e.iter()]
+            for item in ET.fromstring(raw).iter("item"):
+                f = [(c.tag.split("}")[-1], html.unescape(c.text or "")) for c in item.iter()]
                 name = next(v for k, v in f if k == "title"); n = int(re.sub(r"\D", "", next((v for k, v in f if k == "approx_traffic"), "")) or 100)
                 if not re.search(r"\bvs?\b", name) and not national.SPORTS.search(name): out.append(dict(name=name, heat=max(0, math.log10(n) - 1), titles=[v for k, v in f if k == "news_item_title"]))
-        except Exception as x: print(f"FAIL      Google trends {place}: {x}")
+        except Exception as e: print(f"FAIL      Google trends {place}: {e}")
+    if x:
+        out += x
+        try: out += bluesky(get)
+        except Exception as e: print("FAIL      Bluesky trends:", e)
     return out
 
 def _topics():
@@ -52,14 +85,17 @@ def topic(title):
 
 def searched(title, trends):
     w = national.keys(title)
-    return max((t["heat"] for t in trends if (national.keys(t["name"]) and national.keys(t["name"]) <= w) or any(same(title, x) for x in t["titles"])), default=0)
+    return max((t["heat"] for t in trends if (national.keys(t["name"]) - national.GENERIC and national.keys(t["name"]) <= w) or any(same(title, x) for x in t["titles"])), default=0)
 
 def heat(title, date, group, now, trends=(), log=(), life=4):
     """group is every article on the story. life is the hours for an article to lose half its pull."""
     newest = {}
     for i in group: newest[i["source"]] = min(newest.get(i["source"], 99), hours(now, i["date"]))
     sides = len({i.get("side", i["column"]) for i in group})
-    h = 2 * sum(0.5 ** (a / life) for a in newest.values()) + (sides - 1) + 0.5 * (len(newest) - 1) + 1.5 * searched(title, trends) + BOOST * bool(topic(title) and not national.SPORTS.search(title))
+    # Each side is capped at its two freshest outlets, so no one side can push a story up alone. Every extra side adds a lot.
+    by_side = {}
+    for i in group: by_side.setdefault(i.get("side", i["column"]), {})[i["source"]] = newest[i["source"]]
+    h = 2 * sum(0.5 ** (a / life) for s in by_side.values() for a in sorted(s.values())[:2]) + 2.5 * (sides - 1) + 0.3 * (len(newest) - 1) + 1.5 * searched(title, trends) + BOOST * bool(topic(title) and not national.SPORTS.search(title))
     return h, h and tired(title, date, now, log)
 
 def tired(title, date, now, log):
