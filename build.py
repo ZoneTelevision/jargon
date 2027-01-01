@@ -5,7 +5,7 @@
   python3 build.py --seed   build from data/seed.json without fetching"""
 import datetime as dt, html, json, os, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
-import national, photos, social
+import national, photos, rotate, social
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 try:
@@ -283,20 +283,27 @@ def fill_in(t, v): return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], t)
 def finish(page): return new_tabs(page).replace("</head>", analytics() + "</head>", 1)
 
 def render(items, now, auto=None, fill=True):
-    just = load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = promote(load("lead.json"), just)
+    just = load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = load("lead.json")
+    if fill and not (lead.get("until") and now < when(lead["until"])):   # no headline set by hand, so pick one
+        lead = rotate.state(items, now, rotate.rested("state", now)) or rotate.state(items, now, rotate.rested("state", now)[-1:]) or lead
+    lead = promote(lead, just)
     if fill: photos.attach(lead)
     has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
     by_hand = nat["headline"] and web(nat["url"]) and ((nat["on"] and ends and now < ends) or not fill)
     nats = [nat] if by_hand else [dict(auto, image=auto.get("image") or national.image(auto["headline"]))] if auto else []
-    if not nats: nats = national.top_stories([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400], now)
+    done = rotate.rested("national", now, nat.get("retired", []))
+    if not nats:
+        day_old = [dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400]
+        nats = national.top_stories(day_old, now, done) or national.top_stories(day_old, now)
     if fill:
         for n in nats:
             photos.attach(n)
             if not by_hand: photos.fresh(n, now)
         for f in (ROOT / "static").glob("photo-*"):   # drop pictures no longer on the page
             if (now.timestamp() - f.stat().st_mtime) > 86400 and f.name not in {n["image"]["file"] for n in nats}: f.unlink()
-    render.top = [n["headline"] for n in nats]
+    render.top, render.done = [n["headline"] for n in nats], [dict(title=r["title"], first=r["first"]) for r in done]
+    render.shown = dict(national=render.top, state=[lead["headline"]])
     nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
     used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
     top = newest([i for i in items if not i["column"].startswith("air-") and i["source"] not in column_only()] if fill else [], just, used, now)
@@ -346,8 +353,10 @@ if __name__ == "__main__":
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
+    if "--seed" not in sys.argv:
+        for kind, titles in render.shown.items(): rotate.record(kind, titles, now)
     page_numbers(out, items, now); extra_pages(out); search_files(out, now)
-    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\n")   # for breaking.py
+    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only()], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"

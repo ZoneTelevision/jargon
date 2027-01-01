@@ -1,5 +1,5 @@
 {
- "_note": "Picked by hand: the big headline, its three angles, and two second headlines below. Clear headline, or empty second, to have the newest center stories fill in.",
+ "_note": "Picked by hand: the big headline, its three angles, and two second headlines below. Clear headline, or empty second, to have the newest center stories fill in. The state headline now picks itself. To set one by hand, give until a time; yours stays until then.",
  "headline": "State unemployment system still offline after cyberattack",
  "source": "State Department of Labor",
  "url": "https://portal.ct.gov/dol/communications/press-room/2026/ct-dept-of-labor-reemployct-cyberattack-update-claimant-payments",
@@ -42,5 +42,6 @@
    "source": "News 12 Connecticut",
    "url": "https://connecticut.news12.com/2026/12/30/state-argues-evidence-against-michelle-troconis-was-overwhelming-in-response-to-appeal/KBZStckma8zTASvWC898X"
   }
- ]
+ ],
+ "until": ""
 }

@@ -4,3 +4,4 @@ data/cache.json
 data/social.json
 data/photos.json
 static/photo-*
+data/rotation.json

@@ -1,107 +1,113 @@
 {
-  "_note": "The national headline picks itself on every build from the national feeds, with art by topic. To set your own, fill in headline, url, image and angles, set on to true and give until a time; yours wins until then. An extreme weather alert for Connecticut wins over the automatic pick.",
-  "on": false,
-  "until": "2027-01-02T00:00:00-05:00",
-  "label": "National",
-  "headline": "U.S. strikes Cuba",
-  "url": "https://thehill.com/newsletters/defense-national-security/6309047-trump-notified-congress-cuban-facilities/",
-  "image": {
-    "commons": "File:016 Classic American cars in Havana, Cuba - old cars in Cuba.jpg",
-    "commons_alt": "Classic American cars parked in Havana",
-    "file": "cuba-flag.svg",
-    "alt": "The flag of Cuba",
-    "credit": "",
-    "credit_url": ""
+ "_note": "The national headline picks itself on every build from the national feeds, with art by topic. To set your own, fill in headline, url, image and angles, set on to true and give until a time; yours wins until then. An extreme weather alert for Connecticut wins over the automatic pick. No headline stays longer than two hours (HOURS in rotate.py). retired takes a headline down early.",
+ "on": false,
+ "until": "2027-01-02T00:00:00-05:00",
+ "label": "National",
+ "headline": "U.S. strikes Cuba",
+ "url": "https://thehill.com/newsletters/defense-national-security/6309047-trump-notified-congress-cuban-facilities/",
+ "image": {
+  "commons": "File:016 Classic American cars in Havana, Cuba - old cars in Cuba.jpg",
+  "commons_alt": "Classic American cars parked in Havana",
+  "file": "cuba-flag.svg",
+  "alt": "The flag of Cuba",
+  "credit": "",
+  "credit_url": ""
+ },
+ "angles": [
+  {
+   "column": "right",
+   "title": "Free Cuba",
+   "source": "Connecticut Centinal, opinion",
+   "url": "https://connecticutcentinal.com/opinion/2026/12/31/free-cuba/"
   },
-  "angles": [
-    {
-      "column": "right",
-      "title": "Free Cuba",
-      "source": "Connecticut Centinal, opinion",
-      "url": "https://connecticutcentinal.com/opinion/2026/12/31/free-cuba/"
-    },
-    {
-      "column": "center",
-      "title": "New Haven protesters rally against U.S. strikes in Cuba",
-      "source": "WFSB",
-      "url": "https://www.wfsb.com/2026/12/30/new-haven-protesters-rally-against-us-strikes-cuba/"
-    },
-    {
-      "column": "left",
-      "title": "Himes Statement on Illegal Strikes Against Cuba",
-      "source": "Rep. Jim Himes",
-      "url": "https://himes.house.gov/2026/12/28/himes-statement-on-illegal-strikes-against-cuba/"
-    },
-    {
-      "column": "right",
-      "title": "Democrats attack Trump over Cuba strike after Clinton, Obama, Biden also bypassed Congress",
-      "source": "Fox News",
-      "url": "https://www.foxnews.com/politics/democrats-attack-trump-cuba-strike-clinton-obama-biden-bypassed-congress"
-    },
-    {
-      "column": "center",
-      "title": "Protests planned across CT Wednesday in response to U.S. strike on Cuba",
-      "source": "CT Public",
-      "url": "https://www.ctpublic.org/about/company-news/2026-12-29/protests-planned-across-ct-wednesday-in-response-to-u-s-strike-on-cuba"
-    },
-    {
-      "column": "left",
-      "title": "Blumenthal Presses Polymarket on Suspicious Bets Ahead of Trump Administration's Illegal Strike on Cuba",
-      "source": "Sen. Richard Blumenthal",
-      "url": "https://www.blumenthal.senate.gov/newsroom/press/release/blumenthal-presses-polymarket-on-suspicious-bets-ahead-of-trump-administrations-illegal-strike-on-cuba"
-    }
-  ],
-  "auto": {
-    "on": true,
-    "state": "CT",
-    "hours": 12,
-    "min_outlets": 5,
-    "outlets": {
-      "right": [
-        "foxnews.com",
-        "nypost.com",
-        "washingtonexaminer.com",
-        "dailycaller.com"
-      ],
-      "center": [
-        "apnews.com",
-        "reuters.com",
-        "thehill.com",
-        "cbsnews.com",
-        "abcnews.go.com"
-      ],
-      "left": [
-        "theguardian.com",
-        "huffpost.com",
-        "motherjones.com",
-        "vox.com"
-      ]
-    },
-    "crisis_words": [
-      "strike",
-      "war",
-      "attack",
-      "shooting",
-      "missile",
-      "invasion",
-      "bombing",
-      "explosion",
-      "terror",
-      "hurricane",
-      "earthquake",
-      "tornado",
-      "wildfire",
-      "flood",
-      "storm",
-      "outbreak",
-      "pandemic",
-      "cyberattack",
-      "blackout",
-      "assassination",
-      "emergency",
-      "evacuation",
-      "crash",
-      "shutdown"
-    ]
+  {
+   "column": "center",
+   "title": "New Haven protesters rally against U.S. strikes in Cuba",
+   "source": "WFSB",
+   "url": "https://www.wfsb.com/2026/12/30/new-haven-protesters-rally-against-us-strikes-cuba/"
+  },
+  {
+   "column": "left",
+   "title": "Himes Statement on Illegal Strikes Against Cuba",
+   "source": "Rep. Jim Himes",
+   "url": "https://himes.house.gov/2026/12/28/himes-statement-on-illegal-strikes-against-cuba/"
+  },
+  {
+   "column": "right",
+   "title": "Democrats attack Trump over Cuba strike after Clinton, Obama, Biden also bypassed Congress",
+   "source": "Fox News",
+   "url": "https://www.foxnews.com/politics/democrats-attack-trump-cuba-strike-clinton-obama-biden-bypassed-congress"
+  },
+  {
+   "column": "center",
+   "title": "Protests planned across CT Wednesday in response to U.S. strike on Cuba",
+   "source": "CT Public",
+   "url": "https://www.ctpublic.org/about/company-news/2026-12-29/protests-planned-across-ct-wednesday-in-response-to-u-s-strike-on-cuba"
+  },
+  {
+   "column": "left",
+   "title": "Blumenthal Presses Polymarket on Suspicious Bets Ahead of Trump Administration's Illegal Strike on Cuba",
+   "source": "Sen. Richard Blumenthal",
+   "url": "https://www.blumenthal.senate.gov/newsroom/press/release/blumenthal-presses-polymarket-on-suspicious-bets-ahead-of-trump-administrations-illegal-strike-on-cuba"
   }
+ ],
+ "auto": {
+  "on": true,
+  "state": "CT",
+  "hours": 12,
+  "min_outlets": 5,
+  "outlets": {
+   "right": [
+    "foxnews.com",
+    "nypost.com",
+    "washingtonexaminer.com",
+    "dailycaller.com"
+   ],
+   "center": [
+    "apnews.com",
+    "reuters.com",
+    "thehill.com",
+    "cbsnews.com",
+    "abcnews.go.com"
+   ],
+   "left": [
+    "theguardian.com",
+    "huffpost.com",
+    "motherjones.com",
+    "vox.com"
+   ]
+  },
+  "crisis_words": [
+   "strike",
+   "war",
+   "attack",
+   "shooting",
+   "missile",
+   "invasion",
+   "bombing",
+   "explosion",
+   "terror",
+   "hurricane",
+   "earthquake",
+   "tornado",
+   "wildfire",
+   "flood",
+   "storm",
+   "outbreak",
+   "pandemic",
+   "cyberattack",
+   "blackout",
+   "assassination",
+   "emergency",
+   "evacuation",
+   "crash",
+   "shutdown"
+  ]
+ },
+ "retired": [
+  {
+   "title": "Oil prices surge 6% as Trump weighs renewed strikes on Iran",
+   "first": "2026-12-31T21:50:00-05:00"
+  }
+ ]
 }

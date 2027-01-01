@@ -101,12 +101,13 @@ def names(title):
 
 BREAKING = 4   # this many national outlets on one story within three hours makes it breaking news
 
-def top_stories(items, now=None):
+def top_stories(items, now=None, done=()):
+    import rotate
     """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
     pool = [dict(i, w=keys(i["title"]), n=names(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
     pool.sort(key=lambda i: i["date"], reverse=True)
     groups = []
-    for seed in (i for i in pool if i["column"] == "center"):
+    for seed in (i for i in pool if i["column"] == "center" and not rotate.blocked(i["title"], i["date"], done)):
         same = [i for i in pool if i is seed or (len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["n"]) - GENERIC)]
         outlets, sides = {i["source"] for i in same}, {i["column"] for i in same}
         groups.append((len(sides) == 3, len(outlets), seed["date"], seed, same))

@@ -9,11 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: {group: pages, cancel-in-progress: false}
     environment: {name: github-pages}
-    outputs: {top: "${{ steps.page.outputs.top }}"}
+    outputs: {top: "${{ steps.page.outputs.top }}", done: "${{ steps.page.outputs.done }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: {path: "data/cache.json\ndata/social.json\ndata/photos.json\nstatic/photo-*", key: "feeds-${{ github.run_id }}", restore-keys: feeds-}
+      - uses: actions/cache@v4   # which headlines have had their turn
+        with: {path: data/rotation.json, key: "turns-${{ github.run_id }}", restore-keys: turns-}
       - id: page
         run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
@@ -37,6 +39,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u breaking.py || sleep 900
-        env: {TOP: "${{ needs.build.outputs.top }}"}
+        env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}"}
       - run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
         env: {GH_TOKEN: "${{ github.token }}"}
