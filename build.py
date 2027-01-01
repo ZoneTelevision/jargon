@@ -199,8 +199,8 @@ def greeting(now):
     first = f'<p class="launch"><a href="{esc(g["launch"]["url"])}">{esc(g["launch"]["title"])}</a></p>' if g.get("launch") else ""
     return f'<section class="hny" data-from="{esc(g["from"])}" data-until="{esc(g["until"])}"{"" if now >= when(g["from"]) else " hidden"}><div class="w">{art}<h2>{esc(g["headline"])}</h2>{first}<ul>{L}</ul></div></section>'
 
-TITLE = "Jargon | Connecticut News, Politics and Headlines"
-DESC = "Connecticut news on one page: today’s headlines and politics from the right, the center and the left, plus local news, technology and talk radio."
+TITLE = "Jargon | Connecticut News, National News, Every Side"
+DESC = "Connecticut news, national news, every side. Today’s headlines from the right, the center and the left on one page, plus local news, technology and talk radio."
 
 def seo(path, title, desc, home=False):
     """What search engines and social sites read: the page's true address, its share card and who publishes it."""
