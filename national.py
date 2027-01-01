@@ -61,7 +61,7 @@ def find(get, cfg, now):
 
 
 # ---- The big national headline, chosen fresh on every build from the national feeds ----
-GENERIC = set("house white senate democrat republican gop court judge federal government congress america american united state national news report official leader former woman men law bill vote party deal plan fight country governor senator lawmaker administration supreme black right left 2026 2027 2025 best worst review looking back happy top big story making make take show see".split())
+GENERIC = set("house white senate democrat republican gop court judge federal government congress america american united state national news report official leader former woman men law bill vote party deal plan fight country governor senator lawmaker administration supreme black right left 2026 2027 2025 best worst review looking back happy top big story making make take show see strike release call hit launch activist arrest arrested detain detained demand near warn warning set again back death dead kill killed killing hunger protest rally million billion company star family home city police officer face claim reveal slam blast react respond open close end start move push win loss lose lost high low rise fall cut use long last next time week month".split())
 SAME = {w: "strike" for w in "strike bombing bomb bombed attack airstrike war invasion military".split()}
 SPORTS = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|quarterback|touchdown|playoffs?|falcons|super bowl|teammate|coach|bowl game|heisman)\b", re.I)
 ROUNDUP = re.compile(r"\b(best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
@@ -91,13 +91,21 @@ def image(text):
 
 def keys(title): return {SAME.get(w, w) for w in words(title)}
 
+def names(title):
+    """The words that say what a story is about. In a sentence-style headline that means its proper names; otherwise any word that is not generic."""
+    w = re.findall(r"[A-Za-z0-9']+", title.replace("U.S.", ""))
+    big = [x for x in w[1:] if len(x) > 3]
+    sentence = big and sum(x[0].islower() for x in big) > len(big) / 2
+    pool = " ".join([w[0]] + [x for x in w[1:] if x[0].isupper()]) if sentence and w else title
+    return keys(pool) - GENERIC
+
 def top_stories(items):
     """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
-    pool = [dict(i, w=keys(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
+    pool = [dict(i, w=keys(i["title"]), n=names(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
     pool.sort(key=lambda i: i["date"], reverse=True)
     groups = []
     for seed in (i for i in pool if i["column"] == "center"):
-        same = [i for i in pool if len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["w"]) - GENERIC]
+        same = [i for i in pool if i is seed or (len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["n"]) - GENERIC)]
         outlets, sides = {i["source"] for i in same}, {i["column"] for i in same}
         groups.append((len(sides) == 3, len(outlets), seed["date"], seed, same))
     groups.sort(key=lambda g: g[:3], reverse=True)

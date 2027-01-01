@@ -130,7 +130,11 @@ def newest(items, just, used, now):
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
-    return out[:just["total"]]
+    out = out[:just["total"]]
+    # A real mix: national stories sit second, fifth and eighth, so they never bunch up at the top.
+    nation = [i for i in out if i.get("column", "").startswith("nat-")]; out = [i for i in out if i not in nation]
+    for k, i in enumerate(nation): out.insert(1 + 3 * k, i)
+    return out
 
 def picture(story):
     """A photo from the static folder. Missing files are skipped, never shown broken."""
