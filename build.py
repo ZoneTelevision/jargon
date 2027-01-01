@@ -30,6 +30,9 @@ def allowed(url):
     return rp.can_fetch(AGENT, url)
 
 def when(s):
+    # NBC stations write "Wed, Dec 30 2026 09:49:19 PM" in local time. The standard parser drops the PM and the time zone.
+    m = re.fullmatch(r"\s*(?:\w{3},?\s+)?(\w{3}) (\d{1,2}),? (\d{4}) (\d{1,2}:\d{2}:\d{2}) ([AP]M)\s*", s or "", re.I)
+    if m: return dt.datetime.strptime(" ".join(m.groups()), "%b %d %Y %I:%M:%S %p").replace(tzinfo=TZ)
     try: d = parsedate_to_datetime(s)
     except Exception:
         try: d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -130,7 +133,7 @@ def newest(items, just, used, now):
     seen = set(used) | {p["url"] for p in out}; count = {}; feed = []
     for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
         if i["column"].startswith("nat-") and count.get("nation", 0) >= just["national"]: continue   # mostly Connecticut
-        if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 2: continue
+        if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 3: continue
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)

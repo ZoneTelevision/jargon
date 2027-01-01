@@ -246,6 +246,16 @@
       "on": true
     },
     {
+      "name": "WFSB",
+      "column": "local",
+      "url": "https://www.wfsb.com/arc/outboundfeeds/rss/?outputType=xml",
+      "skip": [
+        "First Alert Weather",
+        "Technical Discussion"
+      ],
+      "on": true
+    },
+    {
       "name": "Hartford Business Journal",
       "column": "local",
       "url": "https://hartfordbusiness.com/feed/",
