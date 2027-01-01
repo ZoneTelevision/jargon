@@ -92,18 +92,22 @@ def parse(raw, src):
 def collect(check=False):
     cache_file = ROOT / "data/cache.json"
     cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
+    seen = cache.get("_seen", {})   # the earliest time each story carried, so an outlet that restamps an old story can't push it back to the top
     items = []
     for s in load("sources.json")["sources"]:
         if not s["on"]: continue
         try:
             if not allowed(s["url"]): raise PermissionError("robots.txt says no")
-            got = parse(get(s["url"]), s); cache[s["name"]] = got
+            got = parse(get(s["url"]), s)
+            for i in got: i["date"] = seen[i["url"]] = min(i["date"], seen.get(i["url"], i["date"]), key=when)
+            cache[s["name"]] = got
             print(f"ok    {len(got):3} {s['name']}")
         except Exception as e:
             got = cache.get(s["name"], [])   # keep the last good headlines
             collect.failed[s["name"]] = str(e)[:120]
             print(f"FAIL  {len(got):3} cached  {s['name']}: {e}")
         items += [dict(i, column=s["column"]) for i in got]
+    old = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=4); cache["_seen"] = {u: d for u, d in seen.items() if when(d) > old}
     if not check: cache_file.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
     return items
 

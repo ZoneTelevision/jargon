@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import national
 
 FILE = pathlib.Path(__file__).parent / "data/rotation.json"
-COOL = 2       # hours on the page for a headline to lose half its heat
+COOL = 1.25       # hours on the page for a headline to lose half its heat
 LEAD = 1.2     # a challenger has to be this much hotter than the headline now up, so they don't flicker
 at = dt.datetime.fromisoformat
 hours = lambda now, then: max(0, (now - at(then)).total_seconds() / 3600)
@@ -107,6 +107,7 @@ def tired(title, date, now, log):
     for r in log:
         if r["title"] == title or (same(title, r["title"]) and at(date) <= at(r["first"])):
             f = min(f, 0 if r.get("over") else 0.5 ** (hours(now, r["first"]) / COOL) * (LEAD if r.get("up") and r["title"] == title else 1))
+        elif same(title, r["title"]) and hours(now, r["first"]) < 8 and not r.get("up"): f = min(f, 0.7)   # a new turn in a story that already led today
     return f
 
 PLACE = set("connecticut hartford haven state town city local resident county department official plan nearly million announce announced".split())

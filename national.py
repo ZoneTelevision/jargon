@@ -102,10 +102,11 @@ def names(title):
     pool = " ".join([w[0]] + [x for x in w[1:] if x[0].isupper()]) if sentence and w else title
     return keys(pool) - GENERIC
 
+GIANT = 7      # a second national headline stacks under the first only when this many outlets have it, on all three sides
 BREAKING = 4   # this many national outlets on the hottest story brings an early update
 
 def top_stories(items, now=None, log=(), trends=()):
-    """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
+    """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: GIANT outlets or more, on all three sides."""
     pool = [dict(i, w=keys(i["title"]), n=names(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
     pool.sort(key=lambda i: i["date"], reverse=True)
     groups = []
@@ -121,7 +122,7 @@ def top_stories(items, now=None, log=(), trends=()):
     else: groups.sort(key=lambda g: g[:3], reverse=True)
     out = []
     for all_sides, n, _, seed, same in groups:
-        if out and not (all_sides and n >= 4): break
+        if out and not (all_sides and n >= GIANT): break
         if out and (len(seed["w"] & out[0]["w"]) >= 2 or {i["url"] for i in same} & out[0]["urls"]): continue
         angle = {}
         for i in sorted(same, key=lambda i: len(i["w"] & seed["w"]), reverse=True):
