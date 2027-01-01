@@ -25,3 +25,4 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - The typewriter font is Courier Prime, under the SIL Open Font License in `static`.
 
 - `topics.json`: subjects to keep in front (Soros, AI and tech giants, campus, trafficking, voting and fraud, First and Second Amendment, communism). Add or remove words there.
+- `health.py`: the site checks itself on every update and writes the result to jargon.news/status.json.

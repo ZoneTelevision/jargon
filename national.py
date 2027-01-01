@@ -9,6 +9,7 @@ from urllib.parse import quote, urlsplit
 STOP = set("a an and are as at be been but by for from had has have he her his how in into is it its more new not of on or over says say said she that the their they this to trump trumps president biden was were what when who why will with after amid before about us u.s video live updates news here than out up his could would year years day days people man woman first".split())
 
 def words(title):
+    title = re.sub(r"\banti-(?=\w)", "", title, flags=re.I)
     return {w[:-1] if len(w) > 4 and w.endswith("s") else w for w in re.findall(r"[a-z0-9']+", title.lower().replace("u.s.", "")) if w not in STOP and len(w) > 2}
 
 def clean(t):
@@ -63,7 +64,8 @@ def find(get, cfg, now):
 # ---- The big national headline, chosen fresh on every build from the national feeds ----
 GENERIC = set("house white senate democrat republican gop court judge federal government congress america american united state national news report official leader former woman men law bill vote party deal plan fight country governor senator lawmaker administration supreme black right left 2026 2027 2025 best worst review looking back happy top big story making make take show see strike release call hit launch activist arrest arrested detain detained demand near warn warning set again back death dead kill killed killing hunger protest rally million billion company star family home city police officer face claim reveal slam blast react respond open close end start move push win loss lose lost high low rise fall cut use long last next time week month".split())
 SAME = {w: "strike" for w in "strike bombing bomb bombed attack airstrike war invasion military".split()}
-SAME.update(unemployed="unemployment", jobless="unemployment", reemployct="unemployment")
+GENERIC |= {w[:-1] for w in GENERIC if len(w) > 4 and w.endswith("s")}   # words() trims a final s
+SAME.update(unemployed="unemployment", jobless="unemployment", reemployct="unemployment", cuban="cuba", chinese="china", iranian="iran", russian="russia", ukrainian="ukraine", israeli="israel", canadian="canada", mexican="mexico", venezuelan="venezuela", communism="communist")
 SPORTS = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|quarterback|touchdown|playoffs?|falcons|super bowl|teammate|coach|bowl game|heisman)\b", re.I)
 ROUNDUP = re.compile(r"\b(new year['\u2019]?s (eve|day|bash|resolutions?)|ring in|best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
 TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (

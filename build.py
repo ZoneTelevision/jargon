@@ -98,10 +98,13 @@ def collect(check=False):
             print(f"ok    {len(got):3} {s['name']}")
         except Exception as e:
             got = cache.get(s["name"], [])   # keep the last good headlines
+            collect.failed[s["name"]] = str(e)[:120]
             print(f"FAIL  {len(got):3} cached  {s['name']}: {e}")
         items += [dict(i, column=s["column"]) for i in got]
     if not check: cache_file.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
     return items
+
+collect.failed = {}
 
 def pick(items, now, skip=()):
     cols, seen, count = {c: [] for c in ("right", "center", "left", "local", "tech", "nat-right", "nat-center", "nat-left", "air-right", "air-center", "air-left")}, set(skip), {}
@@ -348,6 +351,7 @@ def extra_pages(out):
         (out / p.name).write_text(new_tabs(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v)))).replace("</head>", analytics() + "</head>", 1), "utf-8")
 
 if __name__ == "__main__":
+    sys.modules["build"] = sys.modules["__main__"]   # so health.py sees this same module
     now = dt.datetime.now(dt.timezone.utc)
     cfg = load("national.json")["auto"]
     auto = national.find(get, cfg, now) if cfg["on"] and "--seed" not in sys.argv else None
@@ -372,4 +376,11 @@ if __name__ == "__main__":
         for name, page in social.pages(sent, (out / "index.html").read_text("utf-8"), base, art).items(): (out / "s" / name).write_text(page, "utf-8")
     shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True)
     shutil.copy(ROOT / "static/favicon.ico", out / "favicon.ico")   # where browsers look by default
+    if "--seed" not in sys.argv:
+        try:
+            import health
+            report = health.check(out, items, collect.failed, now)
+            (out / "status.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), "utf-8")
+            print("CHECK-UP ", "all clear" if not report["problems"] else "; ".join(report["problems"]))
+        except Exception as e: print("FAIL      check-up:", e)   # never stops the site from updating
     print("built public/index.html")
