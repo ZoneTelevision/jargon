@@ -1,3 +1,4 @@
 public/
 __pycache__/
 data/cache.json
+data/social.json

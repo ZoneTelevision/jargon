@@ -23,7 +23,7 @@ h1,h2{margin:0;font-family:"Open Sans",Arial,sans-serif;font-weight:700}p{margin
 ul{list-style:none;margin:0;padding:0}li{overflow-wrap:break-word}
 header{text-align:center;padding-top:22px}header svg{width:min(400px,72vw);height:auto;display:block;margin:auto}
 .date{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:7px 0;margin-top:14px;font-size:14px;font-weight:400}
-.date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.now{padding-block:12px 4px}.now h2{font-size:clamp(21px,1.7vw,28px);color:var(--hot)}.now ul{list-style:disc;padding-left:1.1em}.now li{font-size:clamp(18px,1.48vw,24px);line-height:1.5}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
+.date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.from{font-size:clamp(20px,1.9vw,28px);line-height:1.35;padding-block:16px}.from a{background:#ffef9e}.now{padding-block:12px 4px}.now h2{font-size:clamp(21px,1.7vw,28px);color:var(--hot)}.now ul{list-style:disc;padding-left:1.1em}.now li{font-size:clamp(18px,1.48vw,24px);line-height:1.5}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
 figure{margin:12px auto 14px;width:min(clamp(420px,46vw,760px),100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
 li figure{width:min(200px,100%);margin:0 0 6px}
 .nat{text-align:center;padding-block:18px 24px}.nat h2+small{margin:-8px 0 16px}.nat+.nat{padding-top:0}.nat h2{font-size:clamp(33px,4.25vw,70px);line-height:1.18;max-width:1240px;margin:0 auto 18px}
@@ -79,6 +79,16 @@ async function freshen(){
     $(".date span:last-child").textContent=t.textContent;
   }catch(e){}
 }
+/* Someone arriving from X or Facebook sees the story they tapped first. */
+(async()=>{
+  const id=(location.pathname.match(/\/s\/([0-9a-f]{10})\.html$/)||[])[1];if(!id)return;
+  try{
+    const x=new DOMParser().parseFromString(await(await fetch("posts.xml")).text(),"text/xml"),i=[...x.querySelectorAll("item")].find(n=>n.querySelector("guid").textContent===id);
+    const s=i&&i.querySelector("source"),u=s&&s.getAttribute("url");if(!/^https?:/.test(u||""))return;
+    const d=document.createElement("p"),a=document.createElement("a");d.className="w from";a.href=u;a.target="_blank";a.rel="noopener";a.textContent=i.querySelector("title").textContent;
+    d.append("The story you tapped: ",a);document.querySelector("header").after(d);
+  }catch(e){}
+})();
 setInterval(freshen,3e5);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-checked>6e4)freshen()});
 addEventListener("pageshow",e=>{if(e.persisted)freshen()});

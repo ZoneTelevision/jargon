@@ -15,6 +15,8 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - Talk shows and podcasts go in the On the air section: use column `air-right`, `air-center` or `air-left` in `sources.json`.
 - `ads.json`: paste ad code into a slot.
 
+- `posts.xml` on the site is the feed for posting to X and Facebook. `social.py` sets the pace and the hours.
+
 ## Keep in mind
 - `python3 build.py --check` shows which feeds answer.
 - Credit GDELT. The page already does.

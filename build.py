@@ -5,7 +5,7 @@
   python3 build.py --seed   build from data/seed.json without fetching"""
 import datetime as dt, html, json, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
-import national, photos
+import national, photos, social
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 try:
@@ -267,6 +267,15 @@ if __name__ == "__main__":
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
     extra_pages(out); search_files(out, now)
+    if "--seed" not in sys.argv:
+        sent = social.update([dict(i, column=section(i)) for i in items if section(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
+        base = load("site.json")["url"].rstrip("/") + "/"
+        (out / "posts.xml").write_text(social.feed(sent, base, when), "utf-8")
+        def art(s):
+            name = pathlib.PurePath(national.image(s["title"])["file"]).stem
+            return f"{name}.png" if name != "art-nation" and (ROOT / "static" / f"{name}.png").is_file() else "art-nation.png" if s["column"].startswith("nat-") else "share.png"
+        (out / "s").mkdir(exist_ok=True)
+        for name, page in social.pages(sent, (out / "index.html").read_text("utf-8"), base, art).items(): (out / "s" / name).write_text(page, "utf-8")
     shutil.copytree(ROOT / "static", out / "static", dirs_exist_ok=True)
     shutil.copy(ROOT / "static/favicon.ico", out / "favicon.ico")   # where browsers look by default
     print("built public/index.html")
