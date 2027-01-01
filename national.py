@@ -76,7 +76,7 @@ TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (
     ("medicaid|medicare|health|vaccin|hospital|measles|drug prices|abortion|cdc\\b", "health", "Illustration of a medical cross"),
     ("artificial intelligence|ai\\b|ai's|cyber|hack|data cent|tech\\b|chip", "tech", "Illustration of a computer chip"),
     ("oil\\b|gas prices?|energy|climate|drilling|power grid", "energy", "Illustration of a gas pump"),
-    ("indict|arrest|charged|trial|lawsuit|judge|convict|sentenc|fbi\\b|justice department|doj\\b|police|shooting|murder|prosecut", "justice", "Illustration of the scales of justice"),
+    ("sue[sd]?\\b|suing|indict|arrest|charged|trial|lawsuit|judge|convict|sentenc|fbi\\b|justice department|doj\\b|police|shooting|murder|prosecut", "justice", "Illustration of the scales of justice"),
     ("congress|senate|senator|house (democrat|republican|gop|speaker)|speaker|impeach|veto|shutdown|lawmaker|capitol|legislation|bill\\b", "congress", "Illustration of the U.S. Capitol"),
     ("israel|gaza|iran|ukraine|russia|china|nato|putin|zelensky|europe|united nations|un\\b|ambassador|palestin|korea|venezuela|kashmir|syria", "world", "Illustration of a globe"),
     ("trump|white house|president|vance|cabinet", "white-house", "Illustration of the White House"))]
