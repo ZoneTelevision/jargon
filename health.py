@@ -39,5 +39,5 @@ def check(out, items, failed, now, reach=reach):
         u = build.html.unescape(u)
         if u not in links: links[u] = reach(u)
         if links[u] in (404, 410, 500, 0): bad.append(f"Link may be dead ({links[u] or 'no answer'}): {t}")
-    log = [dict(kind=r["kind"], title=r["title"], hours_up=hrs(r["first"])) for r in (json.loads(rotate.FILE.read_text("utf-8")) if rotate.FILE.exists() else []) if r.get("last") == now.isoformat()]
+    log = [dict(kind=r["kind"], title=r["title"], hours_up=hrs(r["first"])) for r in (json.loads(rotate.FILE.read_text("utf-8")) if rotate.FILE.exists() else []) if r.get("last") == now.isoformat() and r["kind"] in ("national", "state")]
     return dict(checked=now.isoformat(), problems=list(dict.fromkeys(bad)), big_headlines=log, blocked_to_robots=[u for u, c in links.items() if c in (401, 403, 429)], feeds=feeds)

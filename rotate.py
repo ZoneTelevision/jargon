@@ -110,6 +110,18 @@ def tired(title, date, now, log):
         elif same(title, r["title"]) and hours(now, r["first"]) < 8 and not r.get("up"): f = min(f, 0.7)   # a new turn in a story that already led today
     return f
 
+TURN, FLOOR = 2, 0.3   # hours for a story that has been first in its column to lose half its score, and the least it can fall to
+
+def rank(stories, items, now, trends=(), log=()):
+    """Puts a column in order by score, worked out again on every update. New stories come in high and push the rest down.
+    A priority subject, big news, more outlets on the story or a lot of searches raise the score. Age lowers it, and so does time already spent at the top."""
+    def score(i):
+        outlets = {x["source"] for x in items if hours(now, x["date"]) < 72 and same(x["title"], i["title"])} | {i["source"]}
+        s = 1 + bool(topic(i["title"], True)) + 0.5 * bool(BIG.search(i["title"])) + 0.5 * min(3, len(outlets) - 1) + 0.75 * min(2, searched(i["title"], trends))
+        led = max([hours(now, r["first"]) for r in log if r["title"] == i["title"]], default=0)
+        return s * 0.5 ** (hours(now, i["date"]) / 12) * max(FLOOR, 0.5 ** (led / TURN))
+    return sorted(stories, key=score, reverse=True)
+
 PLACE = set("connecticut hartford haven state town city local resident county department official plan nearly million announce announced".split())
 def same(a, b):
     """Two headlines on one story: two telling words in common, or one that is a name plus any other word."""

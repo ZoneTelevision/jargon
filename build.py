@@ -332,6 +332,10 @@ def render(items, now, auto=None, fill=True, trends=()):
         c = cols["center"].pop(0); lead = dict(headline=c["title"], url=c["url"], angles=[])
     second = lead_second + cols["center"][:max(0, 2 - len(lead_second))]
     cols["center"] = cols["center"][max(0, 2 - len(lead_second)):]
+    if fill:
+        for c in ("right", "center", "left", "local", "tech"):   # each story is scored again, and the score decides where it lands
+            cols[c] = rotate.rank(cols[c], items, now, trends, rotate.history("top-" + c))
+            if cols[c]: render.shown["top-" + c] = [cols[c][0]["title"]]
     v = {c: "".join(story(i, fill) for i in L) or "<li>No recent headlines.</li>" for c, L in cols.items()}
     v["GREETING"] = greeting(now)
     v["SEO"] = seo("", TITLE, DESC, True)
