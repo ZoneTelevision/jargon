@@ -222,7 +222,7 @@ def render(items, now, auto=None, fill=True):
     v["GREETING"] = greeting(now)
     v["SEO"] = seo("", TITLE, DESC, True)
     v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
-    v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}, {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
+    v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}. Updated {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
     v["LEAD"] = link(dict(url=lead["url"], title=lead["headline"])) if lead["headline"] else "Jargon"
     v["LEADPIC"] = picture(lead)
     cls = {"right": "r", "left": "l", "center": ""}

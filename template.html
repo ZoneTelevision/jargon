@@ -60,20 +60,28 @@ footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer 
 </main>
 <footer><div class="w"><div><h2>How the columns work</h2><p>Jargon gathers Connecticut news and politics from around the state and links straight to the source. Sources are sorted by who is speaking. Party caucuses, elected officials, advocacy groups and opinion pieces go right or left. Newsrooms go in the center for their reporting, unless they have a clear political lean.</p></div><div><h2>Links</h2><p>Every headline goes to the publisher’s own page. A link is not an endorsement.</p></div><div><h2>Advertise</h2><p>{{CONTACT}}</p></div><nav><h2>Jargon</h2><p><a href="about.html">About</a><br><a href="launch.html">Why we launched</a><br><a href="tips.html">Send us a tip</a><br><a href="contact.html">Contact</a><br><a href="privacy.html">Privacy</a></p></nav></div></footer>
 <script>
-/* Every 5 minutes, bring new stories into Just in. The page and its ads never reload. */
+/* Every 5 minutes, and whenever someone comes back to the tab, bring in the newest stories.
+   Only the news is swapped. The page and its ads never reload. */
+let checked=Date.now();
 async function freshen(){
   if(document.hidden)return;
+  checked=Date.now();
   try{
     const r=await fetch(location.pathname,{cache:"no-cache"});if(!r.ok)return;
-    const d=new DOMParser().parseFromString(await r.text(),"text/html"),a=document.querySelector(".now ul"),b=d.querySelector(".now ul");
-    if(!a||!b||a.contains(document.activeElement))return;
-    const had=new Set([...a.querySelectorAll("a")].map(x=>x.href));
-    b.querySelectorAll("li").forEach(l=>{if(!had.has(l.querySelector("a").href))l.className="new"});
-    if(b.querySelector(".new")||a.children.length!==b.children.length)a.replaceWith(b);
-    const t=d.querySelector(".date span:last-child");if(t)document.querySelector(".date span:last-child").textContent=t.textContent;
+    const d=new DOMParser().parseFromString(await r.text(),"text/html"),$=q=>document.querySelector(q);
+    const t=d.querySelector(".date span:last-child");if(!t||t.textContent===$(".date span:last-child").textContent)return;
+    const a=$(".now ul"),b=d.querySelector(".now ul");
+    if(a&&b){const had=new Set([...a.querySelectorAll("a")].map(x=>x.href));b.querySelectorAll("li").forEach(l=>{if(!had.has(l.querySelector("a").href))l.className="new"})}
+    for(const q of[".now ul",".nat",".lead",".second",".cols ul",".local ul"]){
+      const o=[...document.querySelectorAll(q)],n=[...d.querySelectorAll(q)];
+      if(o.length===n.length)o.forEach((x,i)=>{if(!x.contains(document.activeElement)&&x.innerHTML!==n[i].innerHTML)x.replaceWith(n[i])});
+    }
+    $(".date span:last-child").textContent=t.textContent;
   }catch(e){}
 }
 setInterval(freshen,3e5);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-checked>6e4)freshen()});
+addEventListener("pageshow",e=>{if(e.persisted)freshen()});
 /* The holiday band turns on and off by the clock. */
 function holiday(){const h=document.querySelector(".hny");if(h)h.hidden=location.hash!=="#newyear"&&!(Date.now()>=Date.parse(h.dataset.from)&&Date.now()<Date.parse(h.dataset.until))}
 holiday();setInterval(holiday,5e3);addEventListener("hashchange",holiday);
