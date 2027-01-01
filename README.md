@@ -23,3 +23,5 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - Before adding an ad network, name it on the privacy page.
 - Do not add a timed page reload. AdSense does not allow it.
 - The typewriter font is Courier Prime, under the SIL Open Font License in `static`.
+
+- `topics.json`: subjects to keep in front (Soros, AI and tech giants, campus, trafficking, voting and fraud, First and Second Amendment, communism). Add or remove words there.

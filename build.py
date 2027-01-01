@@ -131,7 +131,9 @@ def newest(items, just, used, now):
     fresh = lambda s: 0 <= (now - when(s)).total_seconds() / 3600 <= just["fill_hours"]
     out = [p for p in just["pins"] if p["url"] not in used and (p.get("hold") or fresh(p["added"]))]
     seen = set(used) | {p["url"] for p in out}; count = {}; feed = []
-    for i in sorted(items, key=lambda i: when(i["date"]), reverse=True):
+    # National stories on a priority subject count as four hours newer when choosing which ones get in.
+    early = lambda i: when(i["date"]) + dt.timedelta(hours=4 * bool(i["column"].startswith("nat-") and rotate.topic(i["title"]) and not national.SPORTS.search(i["title"])))
+    for i in sorted(items, key=early, reverse=True):
         if i["column"].startswith("nat-") and count.get("nation", 0) >= just["national"]: continue   # mostly Connecticut
         if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 3: continue
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
@@ -282,27 +284,27 @@ def common(now):
 def fill_in(t, v): return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], t)
 def finish(page): return new_tabs(page).replace("</head>", analytics() + "</head>", 1)
 
-def render(items, now, auto=None, fill=True):
+def render(items, now, auto=None, fill=True, trends=()):
     just = load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = load("lead.json")
     if fill and not (lead.get("until") and now < when(lead["until"])):   # no headline set by hand, so pick one
-        lead = rotate.state(items, now, rotate.rested("state", now)) or rotate.state(items, now, rotate.rested("state", now)[-1:]) or lead
+        lead = rotate.state(items, now, rotate.history("state"), trends) or lead
     lead = promote(lead, just)
     if fill: photos.attach(lead)
     has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
     by_hand = nat["headline"] and web(nat["url"]) and ((nat["on"] and ends and now < ends) or not fill)
     nats = [nat] if by_hand else [dict(auto, image=auto.get("image") or national.image(auto["headline"]))] if auto else []
-    done = rotate.rested("national", now, nat.get("retired", []))
+    log = rotate.history("national", nat.get("retired", []))
     if not nats:
         day_old = [dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400]
-        nats = national.top_stories(day_old, now, done) or national.top_stories(day_old, now)
+        nats = national.top_stories(day_old, now, log, trends)
     if fill:
         for n in nats:
             photos.attach(n)
             if not by_hand: photos.fresh(n, now)
         for f in (ROOT / "static").glob("photo-*"):   # drop pictures no longer on the page
             if (now.timestamp() - f.stat().st_mtime) > 86400 and f.name not in {n["image"]["file"] for n in nats}: f.unlink()
-    render.top, render.done = [n["headline"] for n in nats], [dict(title=r["title"], first=r["first"]) for r in done]
+    render.top, render.done = [n["headline"] for n in nats], log
     render.shown = dict(national=render.top, state=[lead["headline"]])
     nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
     used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
@@ -352,7 +354,7 @@ if __name__ == "__main__":
     items = load("data/seed.json") if "--seed" in sys.argv else collect()
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
+    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv, rotate.trending(get) if "--seed" not in sys.argv else ()), "utf-8")
     if "--seed" not in sys.argv:
         for kind, titles in render.shown.items(): rotate.record(kind, titles, now)
     page_numbers(out, items, now); extra_pages(out); search_files(out, now)

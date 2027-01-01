@@ -134,6 +134,12 @@
       "on": true
     },
     {
+      "name": "The College Fix",
+      "column": "nat-right",
+      "url": "https://www.thecollegefix.com/feed/",
+      "on": true
+    },
+    {
       "name": "The Hill",
       "column": "nat-center",
       "url": "https://thehill.com/homenews/feed/",

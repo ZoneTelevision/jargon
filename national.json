@@ -1,5 +1,5 @@
 {
- "_note": "The national headline picks itself on every build from the national feeds, with art by topic. To set your own, fill in headline, url, image and angles, set on to true and give until a time; yours wins until then. An extreme weather alert for Connecticut wins over the automatic pick. No headline stays longer than two hours (HOURS in rotate.py). retired takes a headline down early.",
+ "_note": "The national headline picks itself on every build from the national feeds, with art by topic. To set your own, fill in headline, url, image and angles, set on to true and give until a time; yours wins until then. An extreme weather alert for Connecticut wins over the automatic pick. It stays up while it is the hottest story (rotate.py keeps score). retired takes a headline down early.",
  "on": false,
  "until": "2027-01-02T00:00:00-05:00",
  "label": "National",

@@ -3,7 +3,7 @@
 2. GDELT (free for commercial use, credit required): a crisis story that right,
    center and left national outlets are all covering at once.
 A headline set by hand in national.json always wins over both."""
-import datetime as dt, json, re
+import datetime as dt, json, math, re
 from urllib.parse import quote, urlsplit
 
 STOP = set("a an and are as at be been but by for from had has have he her his how in into is it its more new not of on or over says say said she that the their they this to trump trumps president biden was were what when who why will with after amid before about us u.s video live updates news here than out up his could would year years day days people man woman first".split())
@@ -100,21 +100,22 @@ def names(title):
     pool = " ".join([w[0]] + [x for x in w[1:] if x[0].isupper()]) if sentence and w else title
     return keys(pool) - GENERIC
 
-BREAKING = 4   # this many national outlets on one story within three hours makes it breaking news
+BREAKING = 4   # this many national outlets on the hottest story brings an early update
 
-def top_stories(items, now=None, done=()):
-    import rotate
+def top_stories(items, now=None, log=(), trends=()):
     """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
     pool = [dict(i, w=keys(i["title"]), n=names(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
     pool.sort(key=lambda i: i["date"], reverse=True)
     groups = []
-    for seed in (i for i in pool if i["column"] == "center" and not rotate.blocked(i["title"], i["date"], done)):
+    for seed in (i for i in pool if i["column"] == "center"):
         same = [i for i in pool if i is seed or (len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["n"]) - GENERIC)]
         outlets, sides = {i["source"] for i in same}, {i["column"] for i in same}
         groups.append((len(sides) == 3, len(outlets), seed["date"], seed, same))
-    if now:   # a story breaking right now goes ahead of one that has been building all day
-        recent = lambda same: len({i["source"] for i in same if (now - dt.datetime.fromisoformat(i["date"])).total_seconds() < 10800})
-        groups.sort(key=lambda g: (recent(g[4]) >= BREAKING, *g[:3]), reverse=True)
+    if now:   # hottest first
+        import rotate
+        hot = {id(g): math.prod(rotate.heat(g[3]["title"], g[3]["date"], g[4], now, trends, log)) for g in groups}
+        groups.sort(key=lambda g: (hot[id(g)], g[2]), reverse=True)
+        for g in groups[:4]: print(f"          heat {hot[id(g)]:.1f}  {g[3]['title'][:80]}")
     else: groups.sort(key=lambda g: g[:3], reverse=True)
     out = []
     for all_sides, n, _, seed, same in groups:
