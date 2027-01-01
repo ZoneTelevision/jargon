@@ -326,6 +326,7 @@ def render(items, now, auto=None, fill=True, trends=()):
     nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
     used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
     top = newest([i for i in items if not i["column"].startswith("air-") and i["source"] not in column_only()] if fill else [], just, used, now)
+    render.just = top
     items = items + [dict(p, column="local") for p in just["pins"] if p["url"] not in {i["url"] for i in items}]   # bumped pins move down the page
     cols = pick(items, now, [t["url"] for t in top] + nat_urls + ([a["url"] for a in lead["angles"]] + [lead["url"]] if has else []) + [s["url"] for s in lead.get("second", [])])
     if not has and cols["center"]:
@@ -385,6 +386,8 @@ if __name__ == "__main__":
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only() and not small_town(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"
+        import telegram
+        telegram.update(render.just, now.astimezone(TZ).hour, os.environ.get("TELEGRAM_TOKEN", ""), os.environ.get("TELEGRAM_CHAT", ""), rotate.same, base)
         (out / "posts.xml").write_text(social.feed(sent, base, when), "utf-8")
         def art(s):
             name = pathlib.PurePath(national.image(s["title"])["file"]).stem

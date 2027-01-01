@@ -17,9 +17,11 @@ jobs:
         with: {path: "data/cache.json\ndata/social.json\ndata/photos.json\nstatic/photo-*", key: "feeds-${{ github.run_id }}", restore-keys: feeds-}
       - uses: actions/cache@v4   # which headlines have had their turn
         with: {path: data/rotation.json, key: "turns-${{ github.run_id }}", restore-keys: turns-}
+      - uses: actions/cache@v4   # which headlines went to Telegram
+        with: {path: data/telegram.json, key: "telegram-${{ github.run_id }}", restore-keys: telegram-}
       - id: page
         run: python3 build.py
-        env: {X_BEARER: "${{ secrets.X_BEARER }}"}
+        env: {X_BEARER: "${{ secrets.X_BEARER }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}"}
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
       - id: first

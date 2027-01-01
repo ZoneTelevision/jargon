@@ -27,4 +27,6 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - `topics.json`: subjects to keep in front (Soros, AI and tech giants, campus, trafficking, voting and fraud, First and Second Amendment, communism). Add or remove words there.
 - `health.py`: the site checks itself on every update and writes the result to jargon.news/status.json.
 - `rotate.py` also orders each column: every story is scored on every update (`rank`), new ones come in high, and a story that has led its column for a while steps down.
+- `telegram.py`: posts new Just in headlines to a Telegram channel. Off until the secrets TELEGRAM_TOKEN and TELEGRAM_CHAT are set.
+- Substack refuses GitHub's computers (403), so Substack feeds do not load here.
 - `watch.py`: restarts the updates if they stop or hang, and opens a GitHub issue if a restart does not help. Runs on GitHub, with no approvals.
