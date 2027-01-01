@@ -44,4 +44,4 @@ def pages(sent, index, base, art):
 def feed(sent, base, when):
     e = lambda s: html.escape(str(s), quote=True)
     rows = "".join(f'<item><title>{e(s["title"])} ({e(s["source"])})</title><link>{e(base)}s/{s["id"]}.html</link><guid isPermaLink="false">{s["id"]}</guid><pubDate>{format_datetime(when(s["posted"]))}</pubDate><source url="{e(s["url"])}">{e(s["source"])}</source></item>' for s in reversed(sent))
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Jargon</title><link>{e(base)}</link><description>Connecticut news. Right, center and left.</description><language>en-us</language>{rows}</channel></rss>\n'
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Jargon</title><link>{e(base)}</link><description>Practical news. Right, center and left.</description><language>en-us</language>{rows}</channel></rss>\n'

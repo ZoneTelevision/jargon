@@ -133,7 +133,10 @@ def newest(items, just, used, now):
     out = out[:just["total"]]
     # A real mix: national stories sit second, fifth and eighth, so they never bunch up at the top.
     nation = [i for i in out if i.get("column", "").startswith("nat-")]; out = [i for i in out if i not in nation]
-    for k, i in enumerate(nation): out.insert(1 + 3 * k, i)
+    # On a slow local night, a national story that is two hours newer goes first, so the top never sits still.
+    age = lambda i: when(i.get("added") or i["date"])
+    first = 0 if nation and out and not out[0].get("hold") and (age(nation[0]) - age(out[0])).total_seconds() > 7200 else 1
+    for k, i in enumerate(nation): out.insert(first + 3 * k, i)
     return out
 
 def picture(story):
