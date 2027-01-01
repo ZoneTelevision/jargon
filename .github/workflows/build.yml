@@ -44,3 +44,14 @@ jobs:
         env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}", X: "${{ needs.build.outputs.x }}"}
       - run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
         env: {GH_TOKEN: "${{ github.token }}"}
+  # If the step that starts the following update fails or is cut off, the watchman checks at once.
+  rescue:
+    needs: [build, next]
+    if: always() && needs.next.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {actions: write, contents: read, issues: write}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u watch.py
+        env: {GH_TOKEN: "${{ github.token }}"}
