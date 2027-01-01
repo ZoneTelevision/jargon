@@ -49,6 +49,9 @@ def section(i):
     if c not in ("center", "local", "tech"): return c
     return "tech" if TECH.search(i["title"]) else None if c == "tech" else c
 
+# Labels and daily forecasts that outlets put in their feeds. They are not news.
+JUNK = re.compile(r"^(patch headlines|top stories|news briefs?|headlines|closings|live ?stream|watch live)\b|\b(mostly|partly) (clear|sunny|cloudy)\b|\b(low|mid|upper|high)[- ]?\d0s\b|\b(low|mid|upper|high)s? (\d0s)\b|\bsunny and\b|\bforecast:", re.I)
+
 def rescue(raw):
     """For feeds that are cut off or have broken markup: keep only the whole items, and only the fields we use."""
     t = raw.decode("utf-8", "replace"); out = []
@@ -78,7 +81,7 @@ def parse(raw, src):
         title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", f.get("title", "")))).strip()
         date = when(f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date") or "")
         link = f.get("link", "")
-        if not (title and date and web(link)): continue
+        if not (title and date and web(link)) or JUNK.search(title): continue
         if src.get("match") and not any(m.lower() in (title + " ").lower() for m in src["match"]): continue
         if any(m.lower() in title.lower() for m in src.get("skip", [])): continue
         tags = " | ".join((c.get("term") or c.text or "") for c in e if c.tag.split("}")[-1] == "category")

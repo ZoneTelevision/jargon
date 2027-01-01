@@ -115,9 +115,9 @@ def same(a, b):
     return len(telling) >= 2 or (len(both) >= 2 and bool(telling & national.names(b)))
 
 # What makes a Connecticut story front-page news, and what does not belong in a headline that size.
-BIG = re.compile(r"\b(governor|lamont|lawmakers?|legislat\w+|general assembly|budget|tax(es)?|eversource|electric|rates?|unemploy\w+|cyberattack|lawsuit|sues?|court|judge|ruling|attorney general|tong|blumenthal|murphy|police|arrest\w*|charged|sentenced|shooting|fire|crash|explosion|evacuat\w+|emergency|outage|storm|hospital|schools?|layoffs?|closing|strike|protest\w*|rall(y|ies)|investigat\w+|audit|fraud|break-ins?|election|mayor|minimum wage|housing|electric boat|sikorsky|pratt)\b", re.I)
+BIG = re.compile(r"\b(senate (run|race|campaign|bid)|campaign|candidate|running for|showdown|resigns?|governor|lamont|lawmakers?|legislat\w+|general assembly|budget|tax(es)?|eversource|electric|rates?|unemploy\w+|cyberattack|lawsuit|sues?|court|judge|ruling|attorney general|tong|blumenthal|murphy|police|arrest\w*|charged|sentenced|shooting|fire|crash|explosion|evacuat\w+|emergency|outage|storm|hospital|schools?|layoffs?|closing|strike|protest\w*|rall(y|ies)|investigat\w+|audit|fraud|break-ins?|election|mayor|minimum wage|housing|electric boat|sikorsky|pratt)\b", re.I)
 # Statewide news outranks one town's police blotter.
-WIDE = re.compile(r"\b(connecticut|ct|state|statewide|governor|lamont|lawmakers?|legislat\w+|general assembly|budget|eversource|unemploy\w+|minimum wage|attorney general|tong|electric boat|sikorsky|pratt)\b", re.I)
+WIDE = re.compile(r"\b(senate (run|race|campaign|bid)|blumenthal|murphy|connecticut|ct|state|statewide|governor|lamont|lawmakers?|legislat\w+|general assembly|budget|eversource|unemploy\w+|minimum wage|attorney general|tong|electric boat|sikorsky|pratt)\b", re.I)
 # Private deaths are never the big headline.
 SOFT = re.compile(r"\b(investigating (a |the )?death|untimely|sudden death|found dead|body found|suicide|overdose|obituary|how to|where to|what to know|things to|uconn (men|women)|basketball|football|hockey|weather|temperatures?|flurries|recipe|first night|new year'?s|new year\u2019s|holiday|dog|cat|gift|maternity|ribbon|anniversary)\b", re.I)
 
