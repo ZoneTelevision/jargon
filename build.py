@@ -155,8 +155,11 @@ def small_photo(i, fill):
     if fill: photos.attach(story)
     return picture(story)
 
-def link(i):
-    hot = i["url"] in load("highlights.json")["red"]
+# Up to three Just in stories turn red: the ones with urgent news in the headline.
+HOT = re.compile(r"\b(breaking|cyberattack|missiles?|strikes? on|attack(s|ed)?|explosion|evacuat\w+|emergency|shooting|shot|killed|dead|deadly|murder|manhunt|carjacking|crash|fire|arrest(s|ed)?|indict\w*|sues|lawsuit|resigns?|ousted|veto(es|ed)?|outage|recall)\b", re.I)
+
+def link(i, red=False):
+    hot = red or i["url"] in load("highlights.json")["red"]
     return f'<a{" class=hot" if hot else ""} href="{esc(i["url"])}">{esc(i["title"])}</a>'
 def day(i):
     d = when(i["date"]).astimezone(TZ); return f"{d:%b} {d.day}"
@@ -287,7 +290,8 @@ def render(items, now, auto=None, fill=True):
     v = {c: "".join(story(i, fill) for i in L) or "<li>No recent headlines.</li>" for c, L in cols.items()}
     v["GREETING"] = greeting(now)
     v["SEO"] = seo("", TITLE, DESC, True)
-    v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
+    reds = [t["url"] for t in top if HOT.search(t["title"])][:3]
+    v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t, t["url"] in reds)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
     v["LEAD"] = link(dict(url=lead["url"], title=lead["headline"])) if lead["headline"] else "Jargon"
     v["LEADPIC"] = picture(lead)
     cls = {"right": "r", "left": "l", "center": ""}
