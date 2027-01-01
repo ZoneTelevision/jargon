@@ -1,0 +1,17 @@
+name: Watch Jargon
+# Runs the moment an update fails or is cut off, and on a timer as a backup (GitHub often skips timers).
+on:
+  workflow_run: {workflows: [Update Jargon], types: [completed]}
+  schedule: [{cron: "11,41 * * * *"}]
+  workflow_dispatch:
+permissions: {actions: write, contents: read, issues: write}
+concurrency: {group: watch, cancel-in-progress: false}
+jobs:
+  watch:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u watch.py
+        env: {GH_TOKEN: "${{ github.token }}"}

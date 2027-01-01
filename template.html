@@ -80,7 +80,7 @@ async function freshen(){
       if(o.length===n.length)o.forEach((x,i)=>{if(!x.contains(document.activeElement)&&x.innerHTML!==n[i].innerHTML)x.replaceWith(n[i])});
     }
     $(".date span:last-child").textContent=t.textContent;
-  }catch(e){}
+  }catch(e){setTimeout(freshen,15e3)}   // no connection yet, as when a laptop wakes: try again
 }
 /* Someone arriving from X or Facebook sees the story they tapped first. */
 (async()=>{
@@ -94,7 +94,8 @@ async function freshen(){
 })();
 setInterval(freshen,18e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-checked>6e4)freshen()});
-addEventListener("pageshow",e=>{if(e.persisted)freshen()});
+addEventListener("online",freshen);
+addEventListener("pageshow",freshen);   // a reopened browser shows its saved copy, which can be hours old
 /* The holiday band turns on and off by the clock. */
 function holiday(){const h=document.querySelector(".hny");if(h)h.hidden=location.hash!=="#newyear"&&!(Date.now()>=Date.parse(h.dataset.from)&&Date.now()<Date.parse(h.dataset.until))}
 holiday();setInterval(holiday,5e3);addEventListener("hashchange",holiday);

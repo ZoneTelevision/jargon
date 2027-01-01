@@ -7,6 +7,7 @@ permissions: {contents: read, pages: write, id-token: write}
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # a stuck build is cut off, and watch.yml restarts it
     concurrency: {group: pages, cancel-in-progress: false}
     environment: {name: github-pages}
     outputs: {top: "${{ steps.page.outputs.top }}", done: "${{ steps.page.outputs.done }}", x: "${{ steps.page.outputs.x }}"}

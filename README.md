@@ -26,3 +26,4 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 
 - `topics.json`: subjects to keep in front (Soros, AI and tech giants, campus, trafficking, voting and fraud, First and Second Amendment, communism). Add or remove words there.
 - `health.py`: the site checks itself on every update and writes the result to jargon.news/status.json.
+- `watch.py`: restarts the updates if they stop or hang, and opens a GitHub issue if a restart does not help. Runs on GitHub, with no approvals.
