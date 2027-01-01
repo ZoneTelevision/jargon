@@ -200,8 +200,65 @@ def search_files(out, now):
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n', "utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", "utf-8")
 
+def story(i, fill=False): return f"<li>{small_photo(i, fill)}{link(i)}<small>{esc(i['source'])}, {day(i)}</small></li>"
+
+def pager(n, total):
+    """Page numbers, like 1 2 3 4 Next. Page 1 is the front page."""
+    if total < 2: return ""
+    to = lambda k: "./" if k == 1 else f"page-{k}.html"
+    out = f'<a href="{to(n - 1)}" rel="prev">« Back</a>' if n > 1 else ""
+    out += "".join(f'<b aria-current="page">{k}</b>' if k == n else f'<a href="{to(k)}" aria-label="Page {k}">{k}</a>' for k in range(1, total + 1))
+    return f'<nav class="pager" aria-label="Older headlines">{out}' + (f'<a href="{to(n + 1)}" rel="next">Next »</a>' if n < total else "") + "</nav>"
+
+OLD = ("right", "center", "left", "local", "tech")
+
+def older(items, now, front):
+    """Headlines that no longer fit on the front page, newest first, up to five more pages."""
+    key = lambda i: re.sub(r"\W+", "", i["title"].lower())
+    used = {html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', front)}
+    used |= {key(i) for i in items if i["url"] in used}; out = []
+    while len(out) < 5:
+        cols = pick([i for i in items if section(i) in OLD], now, used); cols = {c: cols[c] for c in OLD}
+        if sum(map(len, cols.values())) < 10: break
+        out.append(cols)
+        for L in cols.values():
+            for i in L: used |= {i["url"], key(i)}
+    return out
+
+def page_numbers(out, items, now):
+    """Adds the page numbers to the front page and writes the pages behind it."""
+    for p in out.glob("page-*.html"): p.unlink()
+    front = (out / "index.html").read_text("utf-8"); pages = older(items, now, front); total = len(pages) + 1
+    (out / "index.html").write_text(front.replace("<!--pager-->", pager(1, total)), "utf-8")
+    cut = lambda t, start: re.sub(re.escape(start) + r".*?</section>\n", "", t, flags=re.S)
+    for n, cols in enumerate(pages, 2):
+        t = (ROOT / "template.html").read_text("utf-8")
+        for start in ('<section class="lead">', '<section class="air nation">', '<section class="air">'): t = cut(t, start)
+        if not cols["tech"]: t = cut(t, '<section class="local tech">')
+        if not cols["local"]: t = cut(t, '<section class="local">')
+        v = {c: "".join(map(story, L)) or "<li>No more headlines here.</li>" for c, L in cols.items()}
+        v["SEO"] = seo(f"page-{n}.html", f"Older headlines, page {n} - Jargon", DESC).replace('content="index,follow', 'content="noindex,follow')
+        v["SECOND"] = f'<h1 class="older">Older headlines, page {n}</h1>'; v["PAGER"] = pager(n, total)
+        page = fill_in(t, dict(common(now), **v)).replace(f"<title>{TITLE}</title>", f"<title>Older headlines, page {n} - Jargon</title>")
+        (out / f"page-{n}.html").write_text(finish(page), "utf-8")
+    print(f"ok        {total} pages of headlines")
+
+def common(now):
+    """The parts every headline page shares: banner, update time, ads and the advertising contact."""
+    v, et = {k: "" for k in ("JUSTIN", "GREETING", "NATIONAL", "SECOND")}, now.astimezone(TZ)
+    v["LOGO"] = (ROOT / "static/wordmark.svg").read_text("utf-8").strip()
+    v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}. Updated {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
+    for name, slot in load("ads.json")["slots"].items():
+        size = "wide" if name in ("top", "banner", "bottom") else "box"
+        v["AD_" + name] = f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"]}</aside>' if slot["html"].strip() else ""   # hidden until there is a real ad
+    v["CONTACT"] = f'Ad space is available. Write to {esc(load("site.json")["contact_email"])}.' if load("site.json")["contact_email"] else "Ad space is available at the top, in each column and at the bottom of the page."
+    return v
+
+def fill_in(t, v): return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], t)
+def finish(page): return new_tabs(page).replace("</head>", analytics() + "</head>", 1)
+
 def render(items, now, auto=None, fill=True):
-    ads, just = load("ads.json"), load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = promote(load("lead.json"), just)
+    just = load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = promote(load("lead.json"), just)
     if fill: photos.attach(lead)
     has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
@@ -224,25 +281,17 @@ def render(items, now, auto=None, fill=True):
         c = cols["center"].pop(0); lead = dict(headline=c["title"], url=c["url"], angles=[])
     second = lead_second + cols["center"][:max(0, 2 - len(lead_second))]
     cols["center"] = cols["center"][max(0, 2 - len(lead_second)):]
-    v = {c: "".join(f"<li>{small_photo(i, fill)}{link(i)}<small>{esc(i['source'])}, {day(i)}</small></li>" for i in L) or "<li>No recent headlines.</li>" for c, L in cols.items()}
-    svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
-    et = now.astimezone(TZ)
-    v["LOGO"] = svg
+    v = {c: "".join(story(i, fill) for i in L) or "<li>No recent headlines.</li>" for c, L in cols.items()}
     v["GREETING"] = greeting(now)
     v["SEO"] = seo("", TITLE, DESC, True)
     v["JUSTIN"] = '<section class="now w"><h2>Just in</h2><ul>' + "".join(f"<li>{link(t)} <span>{esc(t['source'])}</span></li>" for t in top) + "</ul></section>" if top else ""
-    v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}. Updated {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
     v["LEAD"] = link(dict(url=lead["url"], title=lead["headline"])) if lead["headline"] else "Jargon"
     v["LEADPIC"] = picture(lead)
     cls = {"right": "r", "left": "l", "center": ""}
     v["ANGLES"] = '<div class="angles">' + "".join(f'<div class="{cls[a["column"]]}">{link(a)}<small>{esc(a["source"])}</small></div>' for a in lead["angles"]) + "</div>" if lead["angles"] else ""
     v["NATIONAL"] = '<div class="nats">' + "".join(f'<section class="nat"><div class="w">{"" if k else "<p>" + esc(nat["label"]) + "</p>"}{picture(nat)}<h2>{link(dict(title=nat["headline"], url=nat["url"]))}</h2>' + (f'<small>{esc(nat["source"])}</small>' if nat.get("source") else "") + "<ul>" + "".join(f'<li class="{cls[c]}">' + "".join(f'<div>{link(a)}<small>{esc(a["source"])}</small></div>' for a in L) + "</li>" for c in ("right", "center", "left") if (L := [a for a in nat["angles"] if a["column"] == c])) + "</ul>" + ('<small>Found with the <a href="https://www.gdeltproject.org/">GDELT Project</a></small>' if nat.get("credit") else "") + "</div></section>" for k, nat in enumerate(nats)) + "</div>"
     v["SECOND"] = '<section class="second">' + "".join(f"<h2>{link(s)}<small>{esc(s['source'])}</small></h2>" for s in second) + "</section>" if second else ""
-    for name, slot in ads["slots"].items():
-        size = "wide" if name in ("top", "bottom") else "box"
-        v["AD_" + name] = f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"] or "<b>Your ad here</b>Reach Connecticut readers"}</aside>'
-    v["CONTACT"] = f'Ad space is available. Write to {esc(load("site.json")["contact_email"])}.' if load("site.json")["contact_email"] else "Ad space is available at the top, in each column and at the bottom of the page."
-    return new_tabs(re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], (ROOT / "template.html").read_text("utf-8"))).replace("</head>", analytics() + "</head>", 1)
+    return finish(fill_in((ROOT / "template.html").read_text("utf-8"), dict(common(now), **v, PAGER="<!--pager-->")))
 
 def extra_pages(out):
     site = load("site.json"); mail = site["contact_email"].strip()
@@ -271,7 +320,7 @@ if __name__ == "__main__":
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
-    extra_pages(out); search_files(out, now)
+    page_numbers(out, items, now); extra_pages(out); search_files(out, now)
     if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)

@@ -21,7 +21,7 @@ a{color:inherit}a:hover{background:#ffef9e}a:focus-visible{outline:3px solid var
 small,.now span{font-size:14px;font-weight:400;color:var(--dim)}small{display:block;margin-top:2px}
 h1,h2{margin:0;font-family:"Open Sans",Arial,sans-serif;font-weight:700}p{margin:0}
 ul{list-style:none;margin:0;padding:0}li{overflow-wrap:break-word}
-header{text-align:center}.brand{border-block:6px solid #000;border-color:currentColor;padding-block:22px;margin-block:26px 22px}main>.brand+.cols{border-top:0;padding-top:0}.brand svg{width:min(600px,82vw);height:auto;display:block;margin:auto}
+header{text-align:center}.brand{position:relative;text-align:center;padding-block:34px 44px;margin-block:26px 22px;border-top:1px solid var(--line)}.brand::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:linear-gradient(90deg,var(--red) 33.33%,#000 0 66.66%,var(--blue) 0)}main>.brand+.cols,main>.pager+.cols{border-top:0;padding-top:0}.brand svg{width:min(820px,80%);height:auto;display:block;margin:0 auto clamp(12px,1.8vw,26px)}.brand p{font-size:clamp(13px,2.3vw,32px);font-weight:700}.older{text-align:center;font-size:clamp(30px,3.4vw,56px);line-height:1.1;margin-top:26px}.pager{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-block:18px 22px}.pager a,.pager b{border:1px solid var(--line);min-width:44px;padding:9px 14px;text-align:center;text-decoration:none;font-size:20px;font-weight:700}.pager b{background:#eee}.pager a:hover{background:#ffef9e}
 .date{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:7px 0;border-top:0;font-size:14px;font-weight:400}
 .date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.from{font-size:clamp(20px,1.9vw,28px);line-height:1.35;padding-block:16px}.from a{background:#ffef9e}.now{padding-block:12px 4px}.now h2{font-size:clamp(21px,1.7vw,28px);color:var(--hot)}.now ul{list-style:disc;padding-left:1.1em}.now li{font-size:clamp(18px,1.48vw,24px);line-height:1.5}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
 figure{margin:12px auto 14px;width:min(clamp(420px,46vw,760px),100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
@@ -47,7 +47,8 @@ footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer 
 {{AD_top}}
 <section class="lead">{{LEADPIC}}<h1>{{LEAD}}</h1>{{ANGLES}}</section>
 {{SECOND}}
-<div class="brand">{{LOGO}}</div>
+<div class="brand">{{LOGO}}<p>Connecticut news. Right, center and left.</p></div>
+{{AD_banner}}{{PAGER}}
 <section class="cols">
 <div class="r"><h2>Right</h2><p>What Republicans and conservatives are saying</p>{{AD_right}}<ul>{{right}}</ul></div>
 <div><h2>Center</h2><p>What newsrooms are reporting</p>{{AD_center}}<ul>{{center}}</ul></div>
@@ -57,6 +58,7 @@ footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer 
 <section class="air nation"><h2>Around the nation</h2><div class="cols"><div class="r"><h2>Right</h2><ul>{{nat-right}}</ul></div><div><h2>Center</h2><ul>{{nat-center}}</ul></div><div class="l"><h2>Left</h2><ul>{{nat-left}}</ul></div></div></section>
 <section class="air"><h2>On the air</h2><div class="cols"><div class="r"><h2>Right</h2><ul>{{air-right}}</ul></div><div><h2>Center</h2><ul>{{air-center}}</ul></div><div class="l"><h2>Left</h2><ul>{{air-left}}</ul></div></div></section>
 <section class="local"><h2>Around the state</h2><ul>{{local}}</ul></section>
+{{PAGER}}
 {{AD_bottom}}
 </main>
 <footer><div class="w"><div><h2>How the columns work</h2><p>Jargon gathers Connecticut news and politics from around the state and links straight to the source. Sources are sorted by who is speaking. Party caucuses, elected officials, advocacy groups and opinion pieces go right or left. Newsrooms go in the center for their reporting, unless they have a clear political lean.</p></div><div><h2>Links</h2><p>Every headline goes to the publisher’s own page. A link is not an endorsement.</p></div><div><h2>Advertise</h2><p>{{CONTACT}}</p></div><nav><h2>Jargon</h2><p><a href="about.html">About</a><br><a href="launch.html">Why we launched</a><br><a href="tips.html">Send us a tip</a><br><a href="contact.html">Contact</a><br><a href="privacy.html">Privacy</a></p></nav></div></footer>
