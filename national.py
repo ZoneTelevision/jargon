@@ -58,3 +58,59 @@ def find(get, cfg, now):
             got = step(); print(f"ok        {name}: {got['headline'] if got else 'nothing for the top band'}")
             if got: return got
         except Exception as e: print(f"FAIL      {name}: {e}")
+
+
+# ---- The big national headline, chosen fresh on every build from the national feeds ----
+GENERIC = set("house white senate democrat republican gop court judge federal government congress america american united state national news report official leader former woman men law bill vote party deal plan fight country governor senator lawmaker administration supreme black right left 2026 2027 2025 best worst review looking back happy top big story making make take show see".split())
+SAME = {w: "strike" for w in "strike bombing bomb bombed attack airstrike war invasion military".split()}
+SPORTS = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|quarterback|touchdown|playoffs?|falcons|super bowl|teammate|coach|bowl game|heisman)\b", re.I)
+ROUNDUP = re.compile(r"\b(best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
+TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (
+    ("cuba|havana|castro", "cuba", ""),
+    ("supreme court|justices|scotus", "court", "Illustration of the Supreme Court building"),
+    ("hurricane|tornado|blizzard|snow|storm|flood|avalanche|earthquake|wildfire|heat wave", "weather", "Illustration of a storm seen from above"),
+    ("immigra|migrant|border|deport|ice\\b|asylum|visa", "immigration", "Illustration of a passport"),
+    ("election|ballot|voters?\\b|midterm|primary|polls?\\b|redistrict", "election", "Illustration of a ballot box"),
+    ("airstrike|strikes? on|missile|troops|pentagon|navy|air force|military|war\\b|bomb", "military", "Illustration of a fighter jet"),
+    ("fed\\b|federal reserve|inflation|tariff|jobs report|unemployment|econom|stocks?\\b|wall street|recession|interest rates?|tax", "economy", "Illustration of a market chart"),
+    ("medicaid|medicare|health|vaccin|hospital|measles|drug prices|abortion|cdc\\b", "health", "Illustration of a medical cross"),
+    ("artificial intelligence|ai\\b|ai's|cyber|hack|data cent|tech\\b|chip", "tech", "Illustration of a computer chip"),
+    ("oil\\b|gas prices?|energy|climate|drilling|power grid", "energy", "Illustration of a gas pump"),
+    ("indict|arrest|charged|trial|lawsuit|judge|convict|sentenc|fbi\\b|justice department|doj\\b|police|shooting|murder|prosecut", "justice", "Illustration of the scales of justice"),
+    ("congress|senate|senator|house (democrat|republican|gop|speaker)|speaker|impeach|veto|shutdown|lawmaker|capitol|legislation|bill\\b", "congress", "Illustration of the U.S. Capitol"),
+    ("israel|gaza|iran|ukraine|russia|china|nato|putin|zelensky|europe|united nations|un\\b|ambassador|palestin|korea|venezuela|kashmir|syria", "world", "Illustration of a globe"),
+    ("trump|white house|president|vance|cabinet", "white-house", "Illustration of the White House"))]
+
+def image(text):
+    """Art by topic. Only pictures we drew, or a photo whose license has been checked."""
+    for rx, name, alt in TOPICS:
+        if rx.search(text):
+            if name == "cuba": return dict(commons="File:016 Classic American cars in Havana, Cuba - old cars in Cuba.jpg", commons_alt="Classic American cars parked in Havana", file="cuba-flag.svg", alt="The flag of Cuba", credit="", credit_url="")
+            return dict(file=f"art-{name}.svg", alt=alt, credit="Illustration: Jargon", credit_url="")
+    return dict(file="art-nation.svg", alt="Illustration of the American flag", credit="Illustration: Jargon", credit_url="")
+
+def keys(title): return {SAME.get(w, w) for w in words(title)}
+
+def top_stories(items):
+    """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
+    pool = [dict(i, w=keys(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
+    pool.sort(key=lambda i: i["date"], reverse=True)
+    groups = []
+    for seed in (i for i in pool if i["column"] == "center"):
+        same = [i for i in pool if len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["w"]) - GENERIC]
+        outlets, sides = {i["source"] for i in same}, {i["column"] for i in same}
+        groups.append((len(sides) == 3, len(outlets), seed["date"], seed, same))
+    groups.sort(key=lambda g: g[:3], reverse=True)
+    out = []
+    for all_sides, n, _, seed, same in groups:
+        if out and not (all_sides and n >= 4): break
+        if out and (len(seed["w"] & out[0]["w"]) >= 2 or {i["url"] for i in same} & out[0]["urls"]): continue
+        angle = {}
+        for i in sorted(same, key=lambda i: len(i["w"] & seed["w"]), reverse=True):
+            L = angle.setdefault(i["column"], [])
+            if i is not seed and len(L) < 2 and i["source"] not in {x["source"] for x in L}: L.append(i)
+        angles = [{k: i[k] for k in ("column", "title", "source", "url")} for c in ("right", "center", "left") for i in angle.get(c, [])]
+        out.append(dict(label="National", headline=seed["title"], url=seed["url"], source=seed["source"], angles=angles, image=image(seed["title"]), w=seed["w"], urls={i["url"] for i in same}))
+        print(f"ok        national headline: {seed['title']} ({n} outlets, {'all sides' if all_sides else 'not all sides'})")
+        if len(out) == 2: break
+    return out

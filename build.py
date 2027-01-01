@@ -130,8 +130,7 @@ def newest(items, just, used, now):
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
-    nation = [i for i in out if i.get("column", "").startswith("nat-")]   # Connecticut first, national at the bottom
-    return [i for i in out if i not in nation][:just["total"] - len(nation)] + nation
+    return out[:just["total"]]
 
 def picture(story):
     """A photo from the static folder. Missing files are skipped, never shown broken."""
@@ -202,16 +201,16 @@ def render(items, now, auto=None, fill=True):
     if fill: photos.attach(lead)
     has, lead_second = bool(lead["headline"]), lead.get("second", [])[:2]
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
-    nat_on = bool(nat["on"] and nat["headline"] and web(nat["url"]) and ends and now < ends)
-    if nat_on and fill: photos.attach(nat)
-    if not nat_on and not auto and fill:   # no emergency: lead with a story all three sides are covering today
-        auto = national.biggest([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400], dict(load("national.json")["auto"], min_outlets=3, any_topic=True))
-        if auto: auto["credit"] = False
-    if not nat_on and auto: nat, nat_on = auto, True
-    used = ([a["url"] for a in nat["angles"]] + [nat["url"]] if nat_on else []) + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
+    by_hand = nat["headline"] and web(nat["url"]) and ((nat["on"] and ends and now < ends) or not fill)
+    nats = [nat] if by_hand else [dict(auto, image=auto.get("image") or national.image(auto["headline"]))] if auto else []
+    if not nats: nats = national.top_stories([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400])
+    if fill:
+        for n in nats: photos.attach(n)
+    nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
+    used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
     top = newest([i for i in items if not i["column"].startswith("air-")] if fill else [], just, used, now)
     items = items + [dict(p, column="local") for p in just["pins"] if p["url"] not in {i["url"] for i in items}]   # bumped pins move down the page
-    cols = pick(items, now, [t["url"] for t in top] + ([a["url"] for a in nat["angles"]] + [nat["url"]] if nat_on else []) + ([a["url"] for a in lead["angles"]] + [lead["url"]] if has else []) + [s["url"] for s in lead.get("second", [])])
+    cols = pick(items, now, [t["url"] for t in top] + nat_urls + ([a["url"] for a in lead["angles"]] + [lead["url"]] if has else []) + [s["url"] for s in lead.get("second", [])])
     if not has and cols["center"]:
         c = cols["center"].pop(0); lead = dict(headline=c["title"], url=c["url"], angles=[])
     second = lead_second + cols["center"][:max(0, 2 - len(lead_second))]
@@ -228,7 +227,7 @@ def render(items, now, auto=None, fill=True):
     v["LEADPIC"] = picture(lead)
     cls = {"right": "r", "left": "l", "center": ""}
     v["ANGLES"] = '<div class="angles">' + "".join(f'<div class="{cls[a["column"]]}">{link(a)}<small>{esc(a["source"])}</small></div>' for a in lead["angles"]) + "</div>" if lead["angles"] else ""
-    v["NATIONAL"] = f'<section class="nat"><div class="w"><p>{esc(nat["label"])}</p>{picture(nat)}<h2>{link(dict(title=nat["headline"], url=nat["url"]))}</h2><ul>' + "".join(f'<li class="{cls[c]}">' + "".join(f'<div>{link(a)}<small>{esc(a["source"])}</small></div>' for a in L) + "</li>" for c in ("right", "center", "left") if (L := [a for a in nat["angles"] if a["column"] == c])) + "</ul>" + ('<small>Found with the <a href="https://www.gdeltproject.org/">GDELT Project</a></small>' if nat.get("credit") else "") + "</div></section>" if nat_on else ""
+    v["NATIONAL"] = '<div class="nats">' + "".join(f'<section class="nat"><div class="w">{"" if k else "<p>" + esc(nat["label"]) + "</p>"}{picture(nat)}<h2>{link(dict(title=nat["headline"], url=nat["url"]))}</h2>' + (f'<small>{esc(nat["source"])}</small>' if nat.get("source") else "") + "<ul>" + "".join(f'<li class="{cls[c]}">' + "".join(f'<div>{link(a)}<small>{esc(a["source"])}</small></div>' for a in L) + "</li>" for c in ("right", "center", "left") if (L := [a for a in nat["angles"] if a["column"] == c])) + "</ul>" + ('<small>Found with the <a href="https://www.gdeltproject.org/">GDELT Project</a></small>' if nat.get("credit") else "") + "</div></section>" for k, nat in enumerate(nats)) + "</div>"
     v["SECOND"] = '<section class="second">' + "".join(f"<h2>{link(s)}<small>{esc(s['source'])}</small></h2>" for s in second) + "</section>" if second else ""
     for name, slot in ads["slots"].items():
         size = "wide" if name in ("top", "bottom") else "box"

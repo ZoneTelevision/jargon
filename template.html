@@ -26,7 +26,7 @@ header{text-align:center;padding-top:22px}header svg{width:min(400px,72vw);heigh
 .date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.now{padding-block:12px 4px}.now h2{font-size:clamp(21px,1.7vw,28px);color:var(--hot)}.now ul{list-style:disc;padding-left:1.1em}.now li{font-size:clamp(18px,1.48vw,24px);line-height:1.5}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
 figure{margin:12px auto 14px;width:min(clamp(420px,46vw,760px),100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
 li figure{width:min(200px,100%);margin:0 0 6px}
-.nat{text-align:center;padding-block:18px 24px}.nat h2{font-size:clamp(33px,4.25vw,70px);line-height:1.18;max-width:1240px;margin:0 auto 18px}
+.nat{text-align:center;padding-block:18px 24px}.nat h2+small{margin:-8px 0 16px}.nat+.nat{padding-top:0}.nat h2{font-size:clamp(33px,4.25vw,70px);line-height:1.18;max-width:1240px;margin:0 auto 18px}
 .hny{text-align:center;padding-top:14px}.hny img{display:block;width:100%;height:auto;max-width:clamp(420px,56vw,900px);margin:auto}.hny h2{font-size:clamp(33px,4.25vw,70px);line-height:1.1;text-wrap:balance;margin-top:16px}.hny .launch{font-size:20px;margin:10px 0 18px}.hny .launch a{color:var(--hot)}.hny ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left;border-bottom:1px solid var(--line);padding-bottom:18px}
 .lead{text-align:center;padding-block:20px 24px}.lead h1{font-size:clamp(33px,4.25vw,70px);line-height:1.18;max-width:1240px;margin:auto}
 .nat ul,.angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left}.angles{margin-top:22px}
@@ -72,7 +72,7 @@ async function freshen(){
     const t=d.querySelector(".date span:last-child");if(!t||t.textContent===$(".date span:last-child").textContent)return;
     const a=$(".now ul"),b=d.querySelector(".now ul");
     if(a&&b){const had=new Set([...a.querySelectorAll("a")].map(x=>x.href));b.querySelectorAll("li").forEach(l=>{if(!had.has(l.querySelector("a").href))l.className="new"})}
-    for(const q of[".now ul",".nat",".lead",".second",".cols ul",".local ul"]){
+    for(const q of[".now ul",".nats",".lead",".second",".cols ul",".local ul"]){
       const o=[...document.querySelectorAll(q)],n=[...d.querySelectorAll(q)];
       if(o.length===n.length)o.forEach((x,i)=>{if(!x.contains(document.activeElement)&&x.innerHTML!==n[i].innerHTML)x.replaceWith(n[i])});
     }
