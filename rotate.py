@@ -87,7 +87,8 @@ def topic(title, local=False):
 
 def searched(title, trends):
     w = national.keys(title)
-    return max((t["heat"] for t in trends if (national.keys(t["name"]) - national.GENERIC and national.keys(t["name"]) <= w) or any(same(title, x) for x in t["titles"])), default=0)
+    sure = lambda t: 1 if len(national.keys(t["name"])) > 1 else 0.5   # a one-word search is a weaker match
+    return max((t["heat"] * sure(t) for t in trends if (national.keys(t["name"]) - national.GENERIC and national.keys(t["name"]) <= w) or any(same(title, x) for x in t["titles"])), default=0)
 
 def heat(title, date, group, now, trends=(), log=(), life=4, local=False):
     """group is every article on the story. life is the hours for an article to lose half its pull."""
@@ -141,5 +142,6 @@ def state(items, now, log=(), trends=()):
     for c in ("right", "center", "left"):
         a = next((i for i in sorted(group, key=lambda i: i["date"], reverse=True) if i["side"] == c and i["source"] != top["source"]), None)
         if a: angles.append(dict(column=c, title=a["title"], source=a["source"], url=a["url"]))
+    print(f"          why: searched {searched(top['title'], trends):.1f}, subject {topic(top['title'], True)}")
     print(f"ok        state headline: {top['title']} ({len({i['source'] for i in group})} outlets, heat {score:.1f}; next: " + "; ".join(f"{s['title'][:50]} {x:.1f}" for s, _, x in picks[1:]) + ")")
     return dict(headline=top["title"], url=top["url"], source=top["source"], angles=angles, second=[dict(title=s["title"], url=s["url"], source=s["source"]) for s, _, _ in picks[1:]])
