@@ -1,6 +1,6 @@
 # Jargon
 
-A Connecticut headline page that rebuilds itself every 15 to 30 minutes.
+A Connecticut headline page that rebuilds itself about every 20 minutes, and checks for breaking national news every 5 (`breaking.py`).
 
 It gathers headlines from public feeds and links to the publishers. GitHub Actions runs `build.py` and publishes the `public` folder.
 

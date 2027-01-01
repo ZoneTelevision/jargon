@@ -3,7 +3,7 @@
   python3 build.py          fetch every feed and build
   python3 build.py --check  report which feeds work, build nothing
   python3 build.py --seed   build from data/seed.json without fetching"""
-import datetime as dt, html, json, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
+import datetime as dt, html, json, os, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
 import national, photos, social
 from email.utils import parsedate_to_datetime
@@ -207,9 +207,14 @@ def render(items, now, auto=None, fill=True):
     nat = load("national.json"); ends = when(nat["until"]) if nat["until"] else None
     by_hand = nat["headline"] and web(nat["url"]) and ((nat["on"] and ends and now < ends) or not fill)
     nats = [nat] if by_hand else [dict(auto, image=auto.get("image") or national.image(auto["headline"]))] if auto else []
-    if not nats: nats = national.top_stories([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400])
+    if not nats: nats = national.top_stories([dict(i, column=i["column"][4:]) for i in items if i["column"].startswith("nat-") and 0 <= (now - when(i["date"])).total_seconds() < 86400], now)
     if fill:
-        for n in nats: photos.attach(n)
+        for n in nats:
+            photos.attach(n)
+            if not by_hand: photos.fresh(n, now)
+        for f in (ROOT / "static").glob("photo-*"):   # drop pictures no longer on the page
+            if (now.timestamp() - f.stat().st_mtime) > 86400 and f.name not in {n["image"]["file"] for n in nats}: f.unlink()
+    render.top = [n["headline"] for n in nats]
     nat_urls = [u for n in nats for u in [n["url"]] + [a["url"] for a in n["angles"]]]
     used = nat_urls + [a["url"] for a in lead["angles"]] + [lead["url"]] + [s["url"] for s in lead_second]
     top = newest([i for i in items if not i["column"].startswith("air-")] if fill else [], just, used, now)
@@ -267,6 +272,7 @@ if __name__ == "__main__":
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv), "utf-8")
     extra_pages(out); search_files(out, now)
+    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"

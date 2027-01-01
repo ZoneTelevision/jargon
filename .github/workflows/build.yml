@@ -9,11 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: {group: pages, cancel-in-progress: false}
     environment: {name: github-pages}
+    outputs: {top: "${{ steps.page.outputs.top }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
-        with: {path: "data/cache.json\ndata/social.json", key: "feeds-${{ github.run_id }}", restore-keys: feeds-}
-      - run: python3 build.py
+        with: {path: "data/cache.json\ndata/social.json\ndata/photos.json\nstatic/photo-*", key: "feeds-${{ github.run_id }}", restore-keys: feeds-}
+      - id: page
+        run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
       - id: first
@@ -23,16 +25,18 @@ jobs:
         run: sleep 45
       - if: steps.first.outcome == 'failure'   # GitHub sometimes says "try again later"
         uses: actions/deploy-pages@v4
-  # Backup timer. Until GitHub's schedule starts firing, each run starts the next one 20 minutes later.
-  # A newer run replaces an older wait, and the first scheduled run ends the chain.
+  # Between updates: look for breaking news every 5 minutes, and rebuild at once if there is any.
+  # Otherwise rebuild after 20 minutes. A newer run replaces an older wait.
   next:
     needs: build
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency: {group: next, cancel-in-progress: true}
-    permissions: {actions: write}
+    permissions: {actions: write, contents: read}
     steps:
-      - if: github.event_name != 'schedule'
-        run: sleep 1200 && gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - uses: actions/checkout@v4
+      - run: python3 -u breaking.py || sleep 900
+        env: {TOP: "${{ needs.build.outputs.top }}"}
+      - run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
         env: {GH_TOKEN: "${{ github.token }}"}

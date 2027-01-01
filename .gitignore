@@ -2,3 +2,5 @@ public/
 __pycache__/
 data/cache.json
 data/social.json
+data/photos.json
+static/photo-*

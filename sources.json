@@ -146,8 +146,20 @@
       "on": true
     },
     {
-      "name": "PBS News",
+      "name": "UPI",
       "column": "nat-center",
+      "url": "https://rss.upi.com/news/top_news.rss",
+      "on": true
+    },
+    {
+      "name": "NewsNation",
+      "column": "nat-center",
+      "url": "https://www.newsnationnow.com/feed/",
+      "on": true
+    },
+    {
+      "name": "PBS News",
+      "column": "nat-left",
       "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
       "on": true
     },

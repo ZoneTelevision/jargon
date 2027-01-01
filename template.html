@@ -89,7 +89,7 @@ async function freshen(){
     d.append("The story you tapped: ",a);document.querySelector("header").after(d);
   }catch(e){}
 })();
-setInterval(freshen,3e5);
+setInterval(freshen,18e4);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-checked>6e4)freshen()});
 addEventListener("pageshow",e=>{if(e.persisted)freshen()});
 /* The holiday band turns on and off by the clock. */

@@ -82,10 +82,10 @@ TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (
     ("trump|white house|president|vance|cabinet", "white-house", "Illustration of the White House"))]
 
 def image(text):
-    """Art by topic. Only pictures we drew, or a photo whose license has been checked."""
+    """Our own art by topic, used when photos.fresh finds no photo."""
     for rx, name, alt in TOPICS:
         if rx.search(text):
-            if name == "cuba": return dict(commons="File:016 Classic American cars in Havana, Cuba - old cars in Cuba.jpg", commons_alt="Classic American cars parked in Havana", file="cuba-flag.svg", alt="The flag of Cuba", credit="", credit_url="")
+            if name == "cuba": return dict(file="cuba-flag.svg", alt="The flag of Cuba", credit="", credit_url="")
             return dict(file=f"art-{name}.svg", alt=alt, credit="Illustration: Jargon", credit_url="")
     return dict(file="art-nation.svg", alt="Illustration of the American flag", credit="Illustration: Jargon", credit_url="")
 
@@ -99,7 +99,9 @@ def names(title):
     pool = " ".join([w[0]] + [x for x in w[1:] if x[0].isupper()]) if sentence and w else title
     return keys(pool) - GENERIC
 
-def top_stories(items):
+BREAKING = 4   # this many national outlets on one story within three hours makes it breaking news
+
+def top_stories(items, now=None):
     """Up to two stories. One always shows. A second stacks under it only when it is just as widely covered: four or more outlets, on all three sides."""
     pool = [dict(i, w=keys(i["title"]), n=names(i["title"])) for i in items if not SPORTS.search(i["title"]) and not ROUNDUP.search(i["title"])]
     pool.sort(key=lambda i: i["date"], reverse=True)
@@ -108,7 +110,10 @@ def top_stories(items):
         same = [i for i in pool if i is seed or (len(i["w"] & seed["w"]) >= 2 and (i["w"] & seed["n"]) - GENERIC)]
         outlets, sides = {i["source"] for i in same}, {i["column"] for i in same}
         groups.append((len(sides) == 3, len(outlets), seed["date"], seed, same))
-    groups.sort(key=lambda g: g[:3], reverse=True)
+    if now:   # a story breaking right now goes ahead of one that has been building all day
+        recent = lambda same: len({i["source"] for i in same if (now - dt.datetime.fromisoformat(i["date"])).total_seconds() < 10800})
+        groups.sort(key=lambda g: (recent(g[4]) >= BREAKING, *g[:3]), reverse=True)
+    else: groups.sort(key=lambda g: g[:3], reverse=True)
     out = []
     for all_sides, n, _, seed, same in groups:
         if out and not (all_sides and n >= 4): break
@@ -118,7 +123,7 @@ def top_stories(items):
             L = angle.setdefault(i["column"], [])
             if i is not seed and len(L) < 2 and i["source"] not in {x["source"] for x in L}: L.append(i)
         angles = [{k: i[k] for k in ("column", "title", "source", "url")} for c in ("right", "center", "left") for i in angle.get(c, [])]
-        out.append(dict(label="National", headline=seed["title"], url=seed["url"], source=seed["source"], angles=angles, image=image(seed["title"]), w=seed["w"], urls={i["url"] for i in same}))
+        out.append(dict(label="National", headline=seed["title"], url=seed["url"], source=seed["source"], angles=angles, image=image(seed["title"]), outlets=n, w=seed["w"], urls={i["url"] for i in same}))
         print(f"ok        national headline: {seed['title']} ({n} outlets, {'all sides' if all_sides else 'not all sides'})")
         if len(out) == 2: break
     return out
