@@ -262,6 +262,40 @@
       "on": true
     },
     {
+      "name": "WTNH",
+      "column": "local",
+      "url": "https://www.wtnh.com/feed/",
+      "skip": [
+        "Sunny",
+        "Weather",
+        "Forecast",
+        "How to watch"
+      ],
+      "on": true
+    },
+    {
+      "name": "Greenwich Free Press",
+      "column": "local",
+      "url": "https://greenwichfreepress.com/feed/",
+      "skip": [
+        "Camp Guide",
+        "Free Press"
+      ],
+      "town": true,
+      "on": true
+    },
+    {
+      "name": "Good Morning Wilton",
+      "column": "local",
+      "url": "https://goodmorningwilton.com/feed/",
+      "skip": [
+        "OBITUARY",
+        "Sponsored"
+      ],
+      "town": true,
+      "on": true
+    },
+    {
       "name": "Hartford Business Journal",
       "column": "local",
       "url": "https://hartfordbusiness.com/feed/",

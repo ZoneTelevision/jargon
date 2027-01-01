@@ -125,6 +125,10 @@ def promote(lead, just):
     old = [dict(title=lead["headline"], url=lead["url"], source=lead.get("source", ""))] if lead["headline"] else []
     return dict(headline=up["title"], url=up["url"], source=up["source"], angles=[], second=old + lead.get("second", []))
 
+def small_town(i):
+    """A town story that isn't on a priority subject. It stays off Just in and the social pages."""
+    return i["source"] in {s["name"] for s in load("sources.json")["sources"] if s.get("town")} and not rotate.topic(i["title"], True)
+
 def column_only():
     """Sources that stay in their own column: never in Just in, never posted to X or Facebook."""
     return {s["name"] for s in load("sources.json")["sources"] if s.get("column_only")}
@@ -134,12 +138,14 @@ def newest(items, just, used, now):
     fresh = lambda s: 0 <= (now - when(s)).total_seconds() / 3600 <= just["fill_hours"]
     out = [p for p in just["pins"] if p["url"] not in used and (p.get("hold") or fresh(p["added"]))]
     seen = set(used) | {p["url"] for p in out}; count = {}; feed = []
+    town = {s["name"] for s in load("sources.json")["sources"] if s.get("town")}
     # National stories on a priority subject count as four hours newer when choosing which ones get in.
     early = lambda i: when(i["date"]) + dt.timedelta(hours=4 * bool(i["column"].startswith("nat-") and rotate.topic(i["title"]) and not national.SPORTS.search(i["title"])))
     for i in sorted(items, key=early, reverse=True):
         if i["column"].startswith("nat-") and count.get("nation", 0) >= just["national"]: continue   # mostly Connecticut
+        if i["source"] in town and not rotate.topic(i["title"], True): continue   # small-town items stay in Around the state unless they are on a priority subject
+        if any(rotate.same(i["title"], o["title"]) for o in feed + out): continue   # one headline per story
         if i["url"] in seen or not fresh(i["date"]) or section(i) is None or count.get(i["source"], 0) >= 3: continue
-        if i["column"].startswith("nat-") and any(rotate.same(i["title"], o["title"]) for o in feed if o["column"].startswith("nat-")): continue   # one headline per national story
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
@@ -366,7 +372,7 @@ if __name__ == "__main__":
     page_numbers(out, items, now); extra_pages(out); search_files(out, now)
     if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\nx=" + json.dumps(x) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
-        sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only()], now, now.astimezone(TZ), when, national.ROUNDUP.search)
+        sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only() and not small_town(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"
         (out / "posts.xml").write_text(social.feed(sent, base, when), "utf-8")
         def art(s):

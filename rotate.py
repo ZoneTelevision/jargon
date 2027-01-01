@@ -76,18 +76,20 @@ def trending(get, x=()):
 def _topics():
     t = json.loads((pathlib.Path(__file__).parent / "topics.json").read_text("utf-8"))
     word = lambda w: re.escape(w).replace(r"\*", r"\w*")
-    return t["boost"], {k: re.compile(r"(?<!\w)(" + "|".join(map(word, v)) + r")(?!\w)", re.I) for k, v in t["topics"].items()}
-BOOST, TOPICS = _topics()
+    make = lambda d: {k: re.compile(r"(?<!\w)(" + "|".join(map(word, v)) + r")(?!\w)", re.I) for k, v in d.items()}
+    return t["boost"], make(t["topics"]), make(t["local"])
+BOOST, TOPICS, LOCAL = _topics()
+CT = re.compile(r"\b(connecticut|conn\.|ct|greenwich|westport|darien|new canaan|fairfield|ridgefield|weston|wilton|stamford|norwalk|litchfield|washington depot|kent, conn|roxbury|old lyme|essex|new haven|hartford|mystic)\b", re.I)
 
-def topic(title):
-    """The priority subject this headline is about, if any."""
-    return next((k for k, rx in TOPICS.items() if rx.search(title)), None)
+def topic(title, local=False):
+    """The priority subject this headline is about, if any. local is for stories from Connecticut outlets."""
+    return next((k for k, rx in TOPICS.items() if rx.search(title)), None) or next((k for k, rx in LOCAL.items() if rx.search(title) and (local or CT.search(title))), None)
 
 def searched(title, trends):
     w = national.keys(title)
     return max((t["heat"] for t in trends if (national.keys(t["name"]) - national.GENERIC and national.keys(t["name"]) <= w) or any(same(title, x) for x in t["titles"])), default=0)
 
-def heat(title, date, group, now, trends=(), log=(), life=4):
+def heat(title, date, group, now, trends=(), log=(), life=4, local=False):
     """group is every article on the story. life is the hours for an article to lose half its pull."""
     newest = {}
     for i in group: newest[i["source"]] = min(newest.get(i["source"], 99), hours(now, i["date"]))
@@ -95,7 +97,7 @@ def heat(title, date, group, now, trends=(), log=(), life=4):
     # Each side is capped at its two freshest outlets, so no one side can push a story up alone. Every extra side adds a lot.
     by_side = {}
     for i in group: by_side.setdefault(i.get("side", i["column"]), {})[i["source"]] = newest[i["source"]]
-    h = 2 * sum(0.5 ** (a / life) for s in by_side.values() for a in sorted(s.values())[:2]) + 2.5 * (sides - 1) + 0.3 * (len(newest) - 1) + 1.5 * searched(title, trends) + BOOST * bool(topic(title) and not national.SPORTS.search(title))
+    h = 2 * sum(0.5 ** (a / life) for s in by_side.values() for a in sorted(s.values())[:2]) + 2.5 * (sides - 1) + 0.3 * (len(newest) - 1) + 1.5 * searched(title, trends) + BOOST * bool(topic(title, local) and not national.SPORTS.search(title))
     return h, h and tired(title, date, now, log)
 
 def tired(title, date, now, log):
@@ -127,7 +129,7 @@ def state(items, now, log=(), trends=()):
     ranked = []
     for seed in (i for i in pool if i["side"] == "center"):
         group = [i for i in pool if i is seed or same(i["title"], seed["title"])]
-        h, fresh = heat(seed["title"], seed["date"], group, now, trends, log, life=6)
+        h, fresh = heat(seed["title"], seed["date"], group, now, trends, log, life=6, local=True)
         h += 1.5 * bool(BIG.search(seed["title"])) + 1.5 * bool(WIDE.search(seed["title"]))
         ranked.append((h * fresh, seed["date"], seed, group, h))
     ranked.sort(key=lambda r: r[:2], reverse=True)

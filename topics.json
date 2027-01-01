@@ -1,5 +1,5 @@
 {
- "_note": "Subjects Jargon keeps in front. A story on one of these scores higher for the big headlines, and goes first when national stories are picked for Just in. It applies to every outlet, right, center and left. Words match whole words; * matches any ending.",
+ "_note": "Subjects Jargon keeps in front. A story on one of these scores higher for the big headlines, and goes first when national stories are picked for Just in. It applies to every outlet, right, center and left. Words match whole words; * matches any ending. Subjects under local count only in Connecticut stories: ones from Connecticut outlets, or ones that name a Connecticut place.",
  "boost": 2,
  "topics": {
   "George Soros and big donors": [
@@ -164,6 +164,34 @@
    "dalio*",
    "bridgewater associates",
    "bridgewater"
+  ]
+ },
+ "local": {
+  "Celebrities in Connecticut": [
+   "celebrit*",
+   "movie star*",
+   "actor",
+   "actors",
+   "actress*",
+   "rapper",
+   "pop star*",
+   "rock star*",
+   "singer",
+   "hollywood",
+   "supermodel*",
+   "a-list*",
+   "billionaire*",
+   "mansion*",
+   "estate sells",
+   "estate sold",
+   "estate hits",
+   "buys home",
+   "bought home",
+   "buys estate",
+   "moving to connecticut",
+   "moves to connecticut",
+   "movie filming",
+   "filming in"
   ]
  }
 }
