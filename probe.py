@@ -1,9 +1,6 @@
-import build, re, xml.etree.ElementTree as ET
-for h in "drmichaelgoldstein4ct ctcommonsense capitoldispatch impactct tdcowgill theconnecticutnative billlalor ctblue4u jcherry152 elmcityobserver ctcommunitynews ctshovel ctexplored threadcitycti thedailyelm donpesci https://dailyructions.com/feed/".split():
-    u = h if h.startswith("http") else f"https://{h}.substack.com/feed"
+import build
+for u in "https://www.cthousegop.com/feed/ https://cthousegop.com/feed/ https://www.housedems.ct.gov/rss.xml https://www.cga.ct.gov/rss https://ctgop.org/feed/ https://www.ctdems.org/feed/ https://ctnewsjunkie.com/feed/ https://www.newhavenindependent.org/feed/ https://dankennedy.net/feed/ https://ctstatefinance.org/feed https://portal.ct.gov/governor/news/press-releases?format=rss https://libertyblock.com/feed/".split():
     try:
-        ok = build.allowed(u); raw = build.get(u); t = build.parse(raw, dict(name=h, column="right"))
-        d = re.search(rb"<description>(.*?)</description>", raw, re.S)
-        print("##", h, "robots", ok, len(t), "| title:", re.search(rb"<title>(.*?)</title>", raw, re.S)[1][:80].decode("utf-8","replace"), "|", d and d[1][:220].decode("utf-8","replace"))
-        for i in t[:7]: print("    ", i["date"][:10], i["title"][:110])
-    except Exception as e: print("##", h, "FAIL", e)
+        ok = build.allowed(u); t = build.parse(build.get(u), dict(name=u, column="right")); print("##", u, ok, len(t))
+        for i in t[:5]: print("    ", i["date"][:10], i["title"][:110])
+    except Exception as e: print("##", u, "FAIL", str(e)[:80])
