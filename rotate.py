@@ -26,7 +26,10 @@ def blocked(title, date, done):
 
 # What makes a Connecticut story front-page news, and what does not belong in a headline that size.
 BIG = re.compile(r"\b(governor|lamont|lawmakers?|legislat\w+|general assembly|budget|tax(es)?|eversource|electric|rates?|unemploy\w+|cyberattack|lawsuit|sues?|court|judge|ruling|attorney general|tong|blumenthal|murphy|police|arrest\w*|charged|sentenced|shooting|fire|crash|explosion|evacuat\w+|emergency|outage|storm|hospital|schools?|layoffs?|closing|strike|protest\w*|rall(y|ies)|investigat\w+|audit|fraud|break-ins?|election|mayor|minimum wage|housing|electric boat|sikorsky|pratt)\b", re.I)
-SOFT = re.compile(r"\b(how to|where to|what to know|things to|uconn (men|women)|basketball|football|hockey|weather|temperatures?|flurries|recipe|first night|new year'?s|new year\u2019s|holiday|dog|cat|gift|maternity|ribbon|anniversary)\b", re.I)
+# Statewide news outranks one town's police blotter.
+WIDE = re.compile(r"\b(connecticut|ct|state|statewide|governor|lamont|lawmakers?|legislat\w+|general assembly|budget|eversource|unemploy\w+|minimum wage|attorney general|tong|electric boat|sikorsky|pratt)\b", re.I)
+# Private deaths are never the big headline.
+SOFT = re.compile(r"\b(investigating (a |the )?death|untimely|sudden death|found dead|body found|suicide|overdose|obituary|how to|where to|what to know|things to|uconn (men|women)|basketball|football|hockey|weather|temperatures?|flurries|recipe|first night|new year'?s|new year\u2019s|holiday|dog|cat|gift|maternity|ribbon|anniversary)\b", re.I)
 
 def state(items, now, done):
     """The main state headline and two under it. More outlets and more sides count most, then hard news, then how new it is."""
@@ -37,7 +40,7 @@ def state(items, now, done):
     for seed in (i for i in pool if i["side"] == "center" and not blocked(i["title"], i["date"], done)):
         group = [i for i in pool if i is seed or same(i["title"], seed["title"])]
         outlets, sides = {i["source"] for i in group}, {i["side"] for i in group}
-        score = 3 * (len(outlets) - 1) + len(sides) + 4 * bool(BIG.search(seed["title"])) - (now - at(seed["date"])).total_seconds() / 3600 / 2
+        score = 3 * (len(outlets) - 1) + len(sides) + 3 * bool(BIG.search(seed["title"])) + 3 * bool(WIDE.search(seed["title"])) - (now - at(seed["date"])).total_seconds() / 3600 / 2
         ranked.append((score, seed["date"], seed, group))
     ranked.sort(key=lambda r: r[:2], reverse=True)
     picks = []
