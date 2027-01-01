@@ -130,7 +130,8 @@ def newest(items, just, used, now):
         seen.add(i["url"]); count[i["source"]] = count.get(i["source"], 0) + 1; i["column"].startswith("nat-") and count.update(nation=count.get("nation", 0) + 1); feed.append(i)
     out += feed
     out.sort(key=lambda i: (bool(i.get("hold")), when(i.get("added") or i["date"])), reverse=True)
-    return out[:just["total"]]
+    nation = [i for i in out if i.get("column", "").startswith("nat-")]   # Connecticut first, national at the bottom
+    return [i for i in out if i not in nation][:just["total"] - len(nation)] + nation
 
 def picture(story):
     """A photo from the static folder. Missing files are skipped, never shown broken."""
