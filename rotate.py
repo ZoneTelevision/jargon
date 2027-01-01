@@ -19,7 +19,10 @@ def record(kind, titles, now, file=FILE):
     file.write_text(json.dumps([r for r in log if (now - at(r["first"])).total_seconds() < 3 * 86400], ensure_ascii=False), "utf-8")
 
 PLACE = set("connecticut hartford haven state town city local resident county department official plan nearly million announce announced".split())
-def same(a, b): return len(national.keys(a) & national.keys(b)) >= 2 and bool(national.keys(a) & national.names(b) - national.GENERIC - PLACE)
+def same(a, b):
+    """Two headlines on one story: two telling words in common, or one that is a name plus any other word."""
+    both = national.keys(a) & national.keys(b); telling = both - national.GENERIC - PLACE
+    return len(telling) >= 2 or (len(both) >= 2 and bool(telling & national.names(b)))
 
 def blocked(title, date, done):
     return any(r["title"] == title or (same(title, r["title"]) and at(date) <= at(r["first"])) for r in done)

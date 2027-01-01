@@ -63,6 +63,7 @@ def find(get, cfg, now):
 # ---- The big national headline, chosen fresh on every build from the national feeds ----
 GENERIC = set("house white senate democrat republican gop court judge federal government congress america american united state national news report official leader former woman men law bill vote party deal plan fight country governor senator lawmaker administration supreme black right left 2026 2027 2025 best worst review looking back happy top big story making make take show see strike release call hit launch activist arrest arrested detain detained demand near warn warning set again back death dead kill killed killing hunger protest rally million billion company star family home city police officer face claim reveal slam blast react respond open close end start move push win loss lose lost high low rise fall cut use long last next time week month".split())
 SAME = {w: "strike" for w in "strike bombing bomb bombed attack airstrike war invasion military".split()}
+SAME.update(unemployed="unemployment", jobless="unemployment", reemployct="unemployment")
 SPORTS = re.compile(r"\b(nfl|nba|mlb|nhl|ncaa|quarterback|touchdown|playoffs?|falcons|super bowl|teammate|coach|bowl game|heisman)\b", re.I)
 ROUNDUP = re.compile(r"\b(best of|year in review|looking back|photos|watch|podcast|newsletter|crossword|quiz|horoscope|read:|live updates)\b", re.I)
 TOPICS = [(re.compile(rf"\b({p})", re.I), name, alt) for p, name, alt in (
