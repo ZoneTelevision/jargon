@@ -21,8 +21,8 @@ a{color:inherit}a:hover{background:#ffef9e}a:focus-visible{outline:3px solid var
 small,.now span{font-size:14px;font-weight:400;color:var(--dim)}small{display:block;margin-top:2px}
 h1,h2{margin:0;font-family:"Open Sans",Arial,sans-serif;font-weight:700}p{margin:0}
 ul{list-style:none;margin:0;padding:0}li{overflow-wrap:break-word}
-header{text-align:center;padding-top:22px}header svg{width:min(400px,72vw);height:auto;display:block;margin:auto}
-.date{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:7px 0;margin-top:14px;font-size:14px;font-weight:400}
+header{text-align:center}.brand{border-block:6px solid #000;border-color:currentColor;padding-block:22px;margin-block:26px 22px}main>.brand+.cols{border-top:0;padding-top:0}.brand svg{width:min(600px,82vw);height:auto;display:block;margin:auto}
+.date{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-block:1px solid var(--line);padding:7px 0;border-top:0;font-size:14px;font-weight:400}
 .date a{font-weight:700;color:var(--hot);padding:7px 10px;margin:-7px 0}.from{font-size:clamp(20px,1.9vw,28px);line-height:1.35;padding-block:16px}.from a{background:#ffef9e}.now{padding-block:12px 4px}.now h2{font-size:clamp(21px,1.7vw,28px);color:var(--hot)}.now ul{list-style:disc;padding-left:1.1em}.now li{font-size:clamp(18px,1.48vw,24px);line-height:1.5}.now li.new{animation:in .6s ease-out}@keyframes in{from{background:#ffef9e;transform:translateY(-12px);opacity:0}}@media(prefers-reduced-motion:reduce){.now li.new{animation:none}}
 figure{margin:12px auto 14px;width:min(clamp(420px,46vw,760px),100%)}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:13px;font-weight:400;color:var(--dim);margin-top:4px}
 li figure{width:min(200px,100%);margin:0 0 6px}
@@ -42,11 +42,12 @@ footer{border-top:6px solid #000;padding-block:26px 40px;font-weight:400}footer 
 @media(max-width:600px){body,.now li{font-size:19px;line-height:1.38}.nat ul,.angles,.hny ul{grid-template-columns:minmax(0,1fr);gap:16px}.second,.cols{display:block}.second h2{padding:8px 0 18px}.second h2+h2{border-left:0;border-top:1px solid var(--line);padding-top:18px}.cols>*{padding:0 0 20px!important;border:0}.cols h2+p{min-height:0}}
 </style>
 <script>if(navigator.globalPrivacyControl){(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1}</script></head><body>
-<header class="w">{{LOGO}}<div class="date"><span>Everything Connecticut</span><a href="tips.html">Send us a tip</a><span>{{UPDATED}}</span></div></header>
+<header class="w"><div class="date"><span>Everything Connecticut</span><a href="tips.html">Send us a tip</a><span>{{UPDATED}}</span></div></header>
 {{JUSTIN}}{{GREETING}}{{NATIONAL}}<main class="w">
 {{AD_top}}
 <section class="lead">{{LEADPIC}}<h1>{{LEAD}}</h1>{{ANGLES}}</section>
 {{SECOND}}
+<div class="brand">{{LOGO}}</div>
 <section class="cols">
 <div class="r"><h2>Right</h2><p>What Republicans and conservatives are saying</p>{{AD_right}}<ul>{{right}}</ul></div>
 <div><h2>Center</h2><p>What newsrooms are reporting</p>{{AD_center}}<ul>{{center}}</ul></div>
