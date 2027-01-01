@@ -1,4 +1,53 @@
 {
- "_note": "Paste ad network code (AdSense etc.) into html. While html is empty, the slot stays hidden.",
- "slots": {"top":{"html":""},"banner":{"html":""},"right":{"html":""},"center":{"html":""},"left":{"html":""},"bottom":{"html":""}}
+ "_note": "Paste ad network code (AdSense etc.) into html. While a slot is empty it stays hidden. To sell a spot directly, fill in its sponsor: text, url, an optional image from the static folder, from and until dates, and paid_for_by exactly as the advertiser must state it. more holds any other required line, such as an approved-by statement. A political ad is left off the page until paid_for_by is filled in. A sponsor takes the place of network ads while it runs.",
+ "slots": {
+  "top": {
+   "html": ""
+  },
+  "banner": {
+   "html": ""
+  },
+  "right": {
+   "html": "",
+   "sponsor": {
+    "text": "",
+    "url": "",
+    "image": "",
+    "political": true,
+    "paid_for_by": "",
+    "more": "",
+    "from": "",
+    "until": ""
+   }
+  },
+  "center": {
+   "html": "",
+   "sponsor": {
+    "text": "",
+    "url": "",
+    "image": "",
+    "political": true,
+    "paid_for_by": "",
+    "more": "",
+    "from": "",
+    "until": ""
+   }
+  },
+  "left": {
+   "html": "",
+   "sponsor": {
+    "text": "",
+    "url": "",
+    "image": "",
+    "political": true,
+    "paid_for_by": "",
+    "more": "",
+    "from": "",
+    "until": ""
+   }
+  },
+  "bottom": {
+   "html": ""
+  }
+ }
 }

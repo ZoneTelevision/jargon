@@ -249,6 +249,18 @@ def page_numbers(out, items, now):
         (out / f"page-{n}.html").write_text(finish(page), "utf-8")
     print(f"ok        {total} pages of headlines")
 
+def sponsor(s, name, now):
+    """A sold spot. It runs only between its dates, always says Advertisement, and a political ad never runs without its paid-for-by line."""
+    if not (s.get("text", "").strip() and web(s.get("url", ""))): return ""
+    if (s.get("from") and now < when(s["from"])) or (s.get("until") and now >= when(s["until"])): return ""
+    paid = s.get("paid_for_by", "").strip()
+    if s.get("political", True) and not paid:
+        print(f"WARNING   the {name} sponsor was left off the page: it needs paid_for_by"); return ""
+    pic = pathlib.PurePath(s.get("image") or "").name
+    img = f'<img src="static/{esc(pic)}" alt="">' if pic and (ROOT / "static" / pic).is_file() else ""
+    lines = "<br>".join(esc(x) for x in (f"Paid for by {paid}" if paid else "", s.get("more", "").strip()) if x)
+    return f'<aside class="ad box sponsor"><small>Advertisement</small><a href="{esc(s["url"])}" rel="sponsored noopener" target="_blank">{img}{esc(s["text"])}</a>' + (f"<small>{lines}</small>" if lines else "") + "</aside>"
+
 def common(now):
     """The parts every headline page shares: banner, update time, ads and the advertising contact."""
     v, et = {k: "" for k in ("JUSTIN", "GREETING", "NATIONAL", "SECOND")}, now.astimezone(TZ)
@@ -256,7 +268,7 @@ def common(now):
     v["UPDATED"] = f"{et:%A, %B} {et.day}, {et.year}. Updated {et.hour % 12 or 12}:{et:%M} {'a.m.' if et.hour < 12 else 'p.m.'}"
     for name, slot in load("ads.json")["slots"].items():
         size = "wide" if name in ("top", "banner", "bottom") else "box"
-        v["AD_" + name] = f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"]}</aside>' if slot["html"].strip() else ""   # hidden until there is a real ad
+        v["AD_" + name] = sponsor(slot.get("sponsor") or {}, name, now) or (f'<aside class="ad {size}"><small>Advertisement</small>{slot["html"]}</aside>' if slot["html"].strip() else "")   # hidden until there is a real ad
     v["CONTACT"] = f'Ad space is available. Write to {esc(load("site.json")["contact_email"])}.' if load("site.json")["contact_email"] else "Ad space is available at the top, in each column and at the bottom of the page."
     return v
 
