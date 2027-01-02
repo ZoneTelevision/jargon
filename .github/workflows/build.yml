@@ -19,6 +19,8 @@ jobs:
         with: {path: data/rotation.json, key: "turns-${{ github.run_id }}", restore-keys: turns-}
       - uses: actions/cache@v4   # which headlines went to Telegram
         with: {path: data/telegram.json, key: "telegram-${{ github.run_id }}", restore-keys: telegram-}
+      - uses: actions/cache@v4   # older headlines, for Search
+        with: {path: data/archive.json, key: "archive-${{ github.run_id }}", restore-keys: archive-}
       - uses: actions/cache@v4   # articles from contributing editors
         with: {path: data/articles.json, key: "articles-${{ github.run_id }}", restore-keys: articles-}
       - id: page

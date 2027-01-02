@@ -20,6 +20,8 @@ plain = lambda p: squash(html.unescape(re.sub(r"<[^>]+>", "", p)))
 def people():
     return {p["address"]: p["name"].strip() for p in json.loads((ROOT / "contributors.json").read_text("utf-8"))["people"] if p["name"].strip()}
 
+def also(): return {p["name"].strip(): p.get("also", "") for p in json.loads((ROOT / "contributors.json").read_text("utf-8"))["people"]}
+
 def genuine(msg, domain):
     """Gmail puts its own verdict first. Anything further down could have been written by the sender."""
     head = str(msg.get("Authentication-Results", ""))

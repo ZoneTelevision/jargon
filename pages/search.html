@@ -1,0 +1,28 @@
+<!-- Search | Search Jargon’s own articles and recent Connecticut and national headlines. -->
+<form id="find" role="search"><label for="q">Headline, name, town or source</label><div><input id="q" name="q" type="search" autocomplete="off" required><button>Search</button></div></form>
+<p id="say" role="status"></p>
+<ul id="hits"></ul>
+<noscript><p>Search needs JavaScript turned on.</p></noscript>
+<style>#find div{display:flex;gap:8px;margin-bottom:12px}#find button{margin:0;flex:none;white-space:nowrap}#hits{list-style:none;padding:0}#hits li{border-top:1px solid #b5b5b5;padding:12px 0;margin:0}#hits a{font-weight:700;font-size:18px;color:#000}#hits small{display:block;color:#595959}#hits b{color:#c22}</style>
+<script>
+(async()=>{
+  const at=i=>document.getElementById(i),q=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,100);
+  at("q").value=q;if(!q){at("q").focus();return}
+  const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"").toLowerCase();
+  const words=flat(q).match(/[\p{L}\p{N}]+/gu)||[];
+  at("say").textContent="Searching…";
+  let all;try{const r=await fetch("search.json",{cache:"no-cache"});if(!r.ok)throw 0;all=await r.json()}catch(e){at("say").textContent="Search isn’t answering right now. Please try again in a minute.";return}
+  const has=(s,w)=>s.startsWith(w)||s.includes(" "+w);
+  const hits=words.length?all.filter(x=>{const s=flat([x.t,x.s,x.k||""].join(" ")).replace(/[^\p{L}\p{N}]+/gu," ").trim();return words.every(w=>has(s,w))}):[];
+  hits.sort((a,b)=>(b.j||0)-(a.j||0)||(a.d<b.d?1:-1));
+  at("say").textContent=hits.length?(hits.length===1?"1 result":(hits.length>100?"The first 100 of ":"")+hits.length+" results")+" for “"+q+"”":"Nothing found for “"+q+"”. Try fewer words, or just a name or a town.";
+  for(const x of hits.slice(0,100)){
+    if(!/^https?:\/\//.test(x.u))continue;
+    const l=document.createElement("li"),a=document.createElement("a"),s=document.createElement("small");
+    a.href=x.u;a.textContent=x.t;if(!x.j){a.target="_blank";a.rel="noopener"}
+    if(x.j){const b=document.createElement("b");b.textContent="Jargon original. ";s.append(b)}
+    s.append(x.s+", "+new Date(x.d).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"}));
+    l.append(a,s);at("hits").append(l);
+  }
+})();
+</script>

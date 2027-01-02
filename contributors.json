@@ -1,5 +1,5 @@
 {
- "_note": "Contributing editors. An email they send to the Jargon Gmail with a subject that starts with Article: goes up by itself. address is a scrambled copy of their email address, because this file is public: python3 contributors.py someone@example.com prints it. Nobody goes live until name is filled in, spelled the way the byline should read.",
+ "_note": "Contributing editors. An email they send to the Jargon Gmail with a subject that starts with Article: goes up by itself. address is a scrambled copy of their email address, because this file is public: python3 contributors.py someone@example.com prints it. Nobody goes live until name is filled in, spelled the way the byline should read. also is other spellings that Search should find them by.",
  "top_hours": 12,
- "people": [{"name": "Cort Wrotnowski", "address": "eab1117e021860137d87541ddc9e7480b41ae2b534037b64bff2dd84fa953367"}]
+ "people": [{"name": "Cort Wrotnowski", "also": "Court", "address": "eab1117e021860137d87541ddc9e7480b41ae2b534037b64bff2dd84fa953367"}]
 }

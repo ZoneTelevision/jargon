@@ -5,7 +5,7 @@
   python3 build.py --seed   build from data/seed.json without fetching"""
 import datetime as dt, html, json, os, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
-import contributors, national, photos, rotate, social
+import contributors, national, photos, rotate, search, social
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 try:
@@ -228,7 +228,7 @@ def analytics():
 
 def search_files(out, now, articles=()):
     base = load("site.json")["url"].rstrip("/") + "/"
-    rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html"))) + "".join(f"<url><loc>{esc(base + a['page'])}</loc></url>" for a in articles)
+    rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html")) if p.stem != "search") + "".join(f"<url><loc>{esc(base + a['page'])}</loc></url>" for a in articles)
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n', "utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", "utf-8")
 
@@ -366,7 +366,7 @@ def extra_pages(out, articles=()):
     for p in sorted((ROOT / "pages").glob("*.html")):
         head, body = p.read_text("utf-8").split("-->", 1)
         title, desc = [x.strip() for x in head.replace("<!--", "").split("|", 1)]
-        (out / p.name).write_text(new_tabs(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v)))).replace("</head>", analytics() + "</head>", 1), "utf-8")
+        (out / p.name).write_text(new_tabs(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v)))).replace("</head>", ("" if p.stem == "search" else analytics()) + "</head>", 1).replace('content="index,follow', 'content="noindex,follow' if p.stem == "search" else 'content="index,follow'), "utf-8")   # what people search for is not sent to Google Analytics
     for p in out.glob("story-*.html"): p.unlink()
     for a in articles:   # the writer's words are already escaped, and are never treated as template text
         d = when(a["date"]).astimezone(TZ); desc = contributors.plain(a["body"][0])[:155]
@@ -389,6 +389,8 @@ if __name__ == "__main__":
     if "--seed" not in sys.argv:
         for kind, titles in render.shown.items(): rotate.record(kind, titles, now)
     page_numbers(out, items, now); extra_pages(out, articles); search_files(out, now, articles)
+    try: (out / "search.json").write_text(search.update(items, articles, load("site.json")["url"].rstrip("/") + "/", now, when), "utf-8")
+    except Exception as e: print("FAIL      search:", type(e).__name__)   # never stops the site from updating
     if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\nx=" + json.dumps(x) + "\nmail=" + json.dumps(contributors.update.keys) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only() and not small_town(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
