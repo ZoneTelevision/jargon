@@ -32,4 +32,4 @@ It gathers headlines from public feeds and links to the publishers. GitHub Actio
 - `watch.py`: restarts the updates if they stop or hang, and opens a GitHub issue if a restart does not help. Runs on GitHub, with no approvals.
 
 ## Contributing editors
-`contributors.py` posts articles that people listed in `contributors.json` email to the Jargon Gmail with a subject starting `Article:`. It needs the repository secrets `MAIL_USER` and `MAIL_PASSWORD` (a Google app password).
+`contributors.py` posts articles that people listed in `contributors.json` email to the Jargon Gmail with a subject starting `Article:`. It needs the repository secret `MAIL_PASSWORD` (a Google app password for `contact_email` in `site.json`).

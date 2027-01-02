@@ -23,7 +23,7 @@ jobs:
         with: {path: data/articles.json, key: "articles-${{ github.run_id }}", restore-keys: articles-}
       - id: page
         run: python3 build.py
-        env: {X_BEARER: "${{ secrets.X_BEARER }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", MAIL_USER: "${{ secrets.MAIL_USER }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
+        env: {X_BEARER: "${{ secrets.X_BEARER }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
       - id: first
@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u breaking.py || sleep 900
-        env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}", X: "${{ needs.build.outputs.x }}", MAIL: "${{ needs.build.outputs.mail }}", MAIL_USER: "${{ secrets.MAIL_USER }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
+        env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}", X: "${{ needs.build.outputs.x }}", MAIL: "${{ needs.build.outputs.mail }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
       - run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
         env: {GH_TOKEN: "${{ github.token }}"}
   # If the step that starts the following update fails or is cut off, the watchman checks at once.

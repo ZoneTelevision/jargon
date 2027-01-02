@@ -1,7 +1,7 @@
 """Jargon originals: articles that contributing editors email in. Nothing waits for approval.
 An email goes up when it is from an address in contributors.json, Gmail says the address is genuine (DMARC), and its subject starts with "Article:".
 Deleting the email from Gmail takes the article down. Sending it again under the same headline replaces it.
-Off until two secrets are set in GitHub: MAIL_USER (the Gmail address) and MAIL_PASSWORD (a Google app password).
+The mailbox is contact_email in site.json. Off until the secret MAIL_PASSWORD (a Google app password for it) is set in GitHub.
 The log and status.json are public, so nothing here prints an address or a message."""
 import datetime as dt, email, email.policy, email.utils, hashlib, html, imaplib, io, json, os, pathlib, re, sys, zipfile
 import xml.etree.ElementTree as ET
@@ -99,7 +99,7 @@ class Mailbox:
         try: self.m.login(user, password)
         except imaplib.IMAP4.error as e:   # say why, without showing either one
             code = (re.search(r"\[([A-Z]{3,30})\]", str(e)) or ["", "no code"])[1]
-            hint = "MAIL_USER is not a full Gmail address" if not re.fullmatch(r"[\w.]+@gmail\.com", user) else "MAIL_PASSWORD is not 16 letters" if not re.fullmatch(r"[a-zA-Z]{16}", password) else "both look the right shape"
+            hint = "contact_email is not a full Gmail address" if not re.fullmatch(r"[\w.]+@gmail\.com", user) else "MAIL_PASSWORD is not 16 letters" if not re.fullmatch(r"[a-zA-Z]{16}", password) else "both look the right shape"
             raise SignIn(f"Gmail refused the sign-in ({code}); {hint}") from None
         ok, _ = self.m.select('"[Gmail]/All Mail"', readonly=True)   # everything but Trash and Spam
         if ok != "OK": raise OSError("mailbox")
@@ -128,7 +128,7 @@ def candidates(box, known):
         except Exception: continue
 
 def open_box():
-    user, password = os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")
+    user, password = json.loads((ROOT / "site.json").read_text("utf-8"))["contact_email"], os.environ.get("MAIL_PASSWORD", "")
     return Mailbox(user, password) if user and password and people() else None
 
 def update(now, box=None, file=None):
