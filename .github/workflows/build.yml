@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 15   # a stuck build is cut off, and watch.yml restarts it
     concurrency: {group: pages, cancel-in-progress: false}
     environment: {name: github-pages}
-    outputs: {top: "${{ steps.page.outputs.top }}", done: "${{ steps.page.outputs.done }}", x: "${{ steps.page.outputs.x }}"}
+    outputs: {top: "${{ steps.page.outputs.top }}", done: "${{ steps.page.outputs.done }}", x: "${{ steps.page.outputs.x }}", mail: "${{ steps.page.outputs.mail }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -19,9 +19,11 @@ jobs:
         with: {path: data/rotation.json, key: "turns-${{ github.run_id }}", restore-keys: turns-}
       - uses: actions/cache@v4   # which headlines went to Telegram
         with: {path: data/telegram.json, key: "telegram-${{ github.run_id }}", restore-keys: telegram-}
+      - uses: actions/cache@v4   # articles from contributing editors
+        with: {path: data/articles.json, key: "articles-${{ github.run_id }}", restore-keys: articles-}
       - id: page
         run: python3 build.py
-        env: {X_BEARER: "${{ secrets.X_BEARER }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}"}
+        env: {X_BEARER: "${{ secrets.X_BEARER }}", TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", MAIL_USER: "${{ secrets.MAIL_USER }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
       - uses: actions/upload-pages-artifact@v3
         with: {path: public}
       - id: first
@@ -43,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u breaking.py || sleep 900
-        env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}", X: "${{ needs.build.outputs.x }}"}
+        env: {TOP: "${{ needs.build.outputs.top }}", DONE: "${{ needs.build.outputs.done }}", X: "${{ needs.build.outputs.x }}", MAIL: "${{ needs.build.outputs.mail }}", MAIL_USER: "${{ secrets.MAIL_USER }}", MAIL_PASSWORD: "${{ secrets.MAIL_PASSWORD }}"}
       - run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
         env: {GH_TOKEN: "${{ github.token }}"}
   # If the step that starts the following update fails or is cut off, the watchman checks at once.

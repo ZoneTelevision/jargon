@@ -6,3 +6,4 @@ data/photos.json
 static/photo-*
 data/rotation.json
 data/telegram.json
+data/articles.json

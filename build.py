@@ -5,7 +5,7 @@
   python3 build.py --seed   build from data/seed.json without fetching"""
 import datetime as dt, html, json, os, pathlib, re, shutil, sys, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
-import national, photos, rotate, social
+import contributors, national, photos, rotate, social
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 try:
@@ -226,9 +226,9 @@ def analytics():
     if not re.fullmatch(r"G-[A-Z0-9]{4,20}", k): sys.exit("site.json: analytics_id should look like G-XXXXXXXXXX")
     return f"""<script>if(!navigator.globalPrivacyControl){{const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id={k}";document.head.append(s);window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{k}",{{allow_google_signals:false,allow_ad_personalization_signals:false}})}}</script>"""
 
-def search_files(out, now):
+def search_files(out, now, articles=()):
     base = load("site.json")["url"].rstrip("/") + "/"
-    rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html")))
+    rows = f"<url><loc>{esc(base)}</loc><lastmod>{now:%Y-%m-%dT%H:%M:%SZ}</lastmod></url>" + "".join(f"<url><loc>{esc(base + p.name)}</loc></url>" for p in sorted((ROOT / "pages").glob("*.html"))) + "".join(f"<url><loc>{esc(base + a['page'])}</loc></url>" for a in articles)
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n', "utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", "utf-8")
 
@@ -301,8 +301,8 @@ def common(now):
 def fill_in(t, v): return re.sub(r"\{\{([\w-]+)\}\}", lambda m: v[m[1]], t)
 def finish(page): return new_tabs(page).replace("</head>", analytics() + "</head>", 1)
 
-def render(items, now, auto=None, fill=True, trends=()):
-    just = load("justin.json"); just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = load("lead.json")
+def render(items, now, auto=None, fill=True, trends=(), articles=()):
+    just = load("justin.json"); just["pins"] = contributors.pins(articles, load("site.json")["url"].rstrip("/") + "/", now) + just["pins"]; just["pins"] = [p for p in just["pins"] if not p.get("until") or now < when(p["until"])]; lead = load("lead.json")
     if fill and not (lead.get("until") and now < when(lead["until"])):   # no headline set by hand, so pick one
         lead = rotate.state(items, now, rotate.history("state"), trends) or lead
     lead = promote(lead, just)
@@ -350,12 +350,12 @@ def render(items, now, auto=None, fill=True, trends=()):
     v["SECOND"] = '<section class="second">' + "".join(f"<h2>{link(s)}<small>{esc(s['source'])}</small></h2>" for s in second) + "</section>" if second else ""
     return finish(fill_in((ROOT / "template.html").read_text("utf-8"), dict(common(now), **v, PAGER="<!--pager-->")))
 
-def extra_pages(out):
+def extra_pages(out, articles=()):
     site = load("site.json"); mail = site["contact_email"].strip()
     svg = (ROOT / "static/logo.svg").read_text("utf-8").replace('fill="#111"', 'fill="currentColor"')
     for k in ("contact_email", "publisher"):
         if not site[k].strip(): print(f"WARNING   site.json: {k} is empty. Fill it in before launch.")
-    v = dict(LOGO=svg, DATE=esc(site["privacy_date"]), MAILTO=esc(mail),
+    v = dict(LOGO=svg, EDITORS=contributors.block(articles), DATE=esc(site["privacy_date"]), MAILTO=esc(mail),
         TIPNOTE="This opens your own email app with the tip filled in, so you can check it and press send." if mail else "Tips open at launch, when our address is up.",
         EMAIL=f'Write to us at <a href="mailto:{esc(mail)}">{esc(mail)}</a>.' if mail else "Our contact address will be posted here at launch.",
         COUNTING='<li><b>Visitor counts.</b> We use Google Analytics to see how many people visit, which pages and links they use, their general area and their type of device. It sets cookies. Its ad features are turned off, and it does not load if your browser sends the Global Privacy Control signal. You can also block it with <a href="https://tools.google.com/dlpage/gaoptout">Google’s opt-out tool</a>.</li>' if site.get("analytics_id", "").strip() else "",
@@ -367,6 +367,12 @@ def extra_pages(out):
         head, body = p.read_text("utf-8").split("-->", 1)
         title, desc = [x.strip() for x in head.replace("<!--", "").split("|", 1)]
         (out / p.name).write_text(new_tabs(fill(shell, dict(v, TITLE=esc(title), DESC=esc(desc), SEO=seo(p.name, title + " - Jargon", desc), BODY=fill(body.strip(), v)))).replace("</head>", analytics() + "</head>", 1), "utf-8")
+    for p in out.glob("story-*.html"): p.unlink()
+    for a in articles:   # the writer's words are already escaped, and are never treated as template text
+        d = when(a["date"]).astimezone(TZ); desc = contributors.plain(a["body"][0])[:155]
+        v["BODY"] = f'<p><b>By {esc(a["author"])}</b><br>Contributing editor. {d:%B} {d.day}, {d.year}</p>\n' + "\n".join(f"<p>{p}</p>" for p in a["body"])
+        page = fill(shell, dict(v, TITLE=esc(a["title"]), DESC=esc(desc), SEO=seo(a["page"], a["title"], desc).replace('"og:type" content="website"', '"og:type" content="article"')))
+        (out / a["page"]).write_text(finish(page), "utf-8")
 
 if __name__ == "__main__":
     sys.modules["build"] = sys.modules["__main__"]   # so health.py sees this same module
@@ -378,11 +384,12 @@ if __name__ == "__main__":
     if not items: sys.exit("No headlines at all; the existing page was left alone.")
     out = ROOT / "public"; out.mkdir(exist_ok=True)
     x = rotate.x_trends(now, os.environ.get("X_BEARER", "")) if "--seed" not in sys.argv else []
-    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv, rotate.trending(get, x) if "--seed" not in sys.argv else ()), "utf-8")
+    articles = contributors.update(now) if "--seed" not in sys.argv else []
+    (out / "index.html").write_text(render(items, now, auto, "--seed" not in sys.argv, rotate.trending(get, x) if "--seed" not in sys.argv else (), articles), "utf-8")
     if "--seed" not in sys.argv:
         for kind, titles in render.shown.items(): rotate.record(kind, titles, now)
-    page_numbers(out, items, now); extra_pages(out); search_files(out, now)
-    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\nx=" + json.dumps(x) + "\n")   # for breaking.py
+    page_numbers(out, items, now); extra_pages(out, articles); search_files(out, now, articles)
+    if os.environ.get("GITHUB_OUTPUT"): open(os.environ["GITHUB_OUTPUT"], "a").write("top=" + json.dumps(render.top) + "\ndone=" + json.dumps(render.done) + "\nx=" + json.dumps(x) + "\nmail=" + json.dumps(contributors.update.keys) + "\n")   # for breaking.py
     if "--seed" not in sys.argv:
         sent = social.update([dict(i, column=section(i)) for i in items if section(i) and i["source"] not in column_only() and not small_town(i)], now, now.astimezone(TZ), when, national.ROUNDUP.search)
         base = load("site.json")["url"].rstrip("/") + "/"
@@ -399,7 +406,7 @@ if __name__ == "__main__":
     if "--seed" not in sys.argv:
         try:
             import health
-            report = health.check(out, items, collect.failed, now)
+            report = health.check(out, items, collect.failed, now); report["problems"] += contributors.update.problems
             (out / "status.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), "utf-8")
             print("CHECK-UP ", "all clear" if not report["problems"] else "; ".join(report["problems"]))
         except Exception as e: print("FAIL      check-up:", e)   # never stops the site from updating

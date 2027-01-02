@@ -2,7 +2,7 @@
 so the page rebuilds right away. Otherwise it stops after 20 minutes for the regular update.
 TOP holds the national headlines now on the page, as JSON."""
 import datetime as dt, json, os, time
-import build, national, rotate
+import build, contributors, national, rotate
 
 def feeds():
     out = []
@@ -31,6 +31,9 @@ if __name__ == "__main__":
     for n in range(4):
         time.sleep(300)
         if n == 3: break
+        try:
+            if contributors.waiting(json.loads(os.environ.get("MAIL") or "[]")): print("ARTICLE"); break
+        except Exception as e: print("FAIL      article mailbox", type(e).__name__)
         try: found = look(top, log, x)
         except Exception as e: found = None; print("FAIL     ", e)
         if found: print("BREAKING ", found); break
