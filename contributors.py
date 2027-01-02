@@ -91,9 +91,16 @@ def read(msg, name, now):
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:70].strip("-") or hashlib.sha1(title.encode()).hexdigest()[:10]
     return dict(title=title, author=name, date=date.isoformat(), page=f"story-{slug}.html", body=L)
 
+class SignIn(Exception): pass
+
 class Mailbox:
     def __init__(self, user, password):
-        self.m = imaplib.IMAP4_SSL("imap.gmail.com", timeout=30); self.m.login(user, password.replace(" ", ""))
+        user, password = user.strip(), re.sub(r"\s+", "", password); self.m = imaplib.IMAP4_SSL("imap.gmail.com", timeout=30)
+        try: self.m.login(user, password)
+        except imaplib.IMAP4.error as e:   # say why, without showing either one
+            code = (re.search(r"\[([A-Z]{3,30})\]", str(e)) or ["", "no code"])[1]
+            hint = "MAIL_USER is not a full Gmail address" if not re.fullmatch(r"[\w.]+@gmail\.com", user) else "MAIL_PASSWORD is not 16 letters" if not re.fullmatch(r"[a-zA-Z]{16}", password) else "both look the right shape"
+            raise SignIn(f"Gmail refused the sign-in ({code}); {hint}") from None
         ok, _ = self.m.select('"[Gmail]/All Mail"', readonly=True)   # everything but Trash and Spam
         if ok != "OK": raise OSError("mailbox")
     def heads(self):
@@ -143,7 +150,7 @@ def update(now, box=None, file=None):
         box.close()
         file.write_text(json.dumps(new, ensure_ascii=False), "utf-8")
     except Exception as e:
-        new = old; update.problems.append("The article mailbox could not be read"); print("FAIL      article mailbox:", type(e).__name__)
+        new = old; update.problems.append("The article mailbox could not be read"); print("FAIL      article mailbox:", str(e) if type(e) is SignIn else type(e).__name__)
     update.keys = list(new); out = {}
     for a in new.values():
         if "error" in a: update.problems.append("An article email was not posted: " + a["error"]); continue
